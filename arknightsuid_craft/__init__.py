@@ -201,7 +201,7 @@ async def _fetch_items() -> dict[str, dict]:
                 f'<span class="chip">{_html.escape(x)}</span>'
                 for x in dict.fromkeys(obtain_parts)
             )
-            fields.insert(0, {"k": "获取方式", "v": chips})
+            fields.insert(0, {"k": "额外获取方式", "v": chips})
 
         if desc:
             fields.append({"k": "描述", "v": _colorize(desc)})
