@@ -173,7 +173,7 @@ async def _prts_relic_names() -> list[str]:
 
 
 async def _fetch_prts_detail(name: str) -> dict | None:
-    """实时解析 PRTS 藏品页（不缓存文字）"""
+    """实时解析 PRTS 藏品页：描述 + 各主题的全部字段与角标（不缓存文字）"""
     import re
 
     from bs4 import BeautifulSoup
@@ -181,134 +181,130 @@ async def _fetch_prts_detail(name: str) -> dict | None:
     title = await _prts_title(name)
     if not title:
         return None
-    d = await _prts_get({"action": "parse", "page": title, "prop": "text", "redirects": 1})
+    d = await _prts_get({"action": "parse", "page": title, "prop": "text|categories", "redirects": 1})
     if "error" in d:
         return None
     soup = BeautifulSoup(d["parse"]["text"], "lxml")
 
-    rows = soup.find_all("tr")
-    desc = ""
-    themes: list[dict] = []
-    cur = None
-
     def txt(cell) -> str:
         return " ".join(cell.get_text(" ").split())
 
-    for i, tr in enumerate(rows):
-        cells = tr.find_all(["th", "td"])
-        if not cells:
-            continue
-        first_txt = txt(cells[0])
+    # 角标分隔：这些前缀开始新的一条角标/说明
+    BADGE_SPLIT = re.compile(r"(?=不可于)|(?=不在)|(?=一次性)|(?=可计数)|(?=仅在)|(?=可能有)|(?=有概率)|(?=【内容拓展)")
 
-        # 描述行
-        if first_txt == "描述" or any(txt(c) == "描述" for c in cells):
+    def split_badges(text: str) -> list[str]:
+        out = []
+        for part in BADGE_SPLIT.split(text or ""):
+            part = re.sub(r"\[\s*展\s*开\s*\]|显示算法", "", part).strip()
+            if part and part not in out:
+                out.append(part)
+        return out
+
+    rows = soup.find_all("tr")
+    desc = ""
+    icon = ""
+    themes: list[dict] = []
+    cur = None
+    i = 0
+    while i < len(rows):
+        cells = rows[i].find_all(["th", "td"])
+        if not cells:
+            i += 1
+            continue
+        c0 = cells[0]
+        head = txt(c0)
+
+        # 图标
+        if not icon:
+            for im in cells[0].find_all("img"):
+                src = im.get("src") or ""
+                if "roguelike_topic_itempic" in src:
+                    icon = ("https:" + src) if src.startswith("//") else src
+                    break
+
+        # 描述
+        if head == "描述" or any(txt(c) == "描述" for c in cells):
             nxt = rows[i + 1].find_all(["th", "td"]) if i + 1 < len(rows) else []
             if nxt:
                 desc = txt(nxt[0])
+            i += 2
             continue
 
-        # 主题起始行：th colspan 大，文本以主题名开头
-        matched = next((t for t in THEMES if first_txt.startswith(t)), None)
-        if cells[0].name == "th" and matched:
-            badge = first_txt[len(matched):].strip()
-            badge = re.sub(r"\[\s*展\s*开\s*\]", "", badge).strip()
-            cur = {"theme": matched, "badge": badge, "effect": "", "unlock": "", "note": "", "price": 0}
+        # 主题起始
+        matched = next((t for t in THEMES if head.startswith(t)), None)
+        if c0.name == "th" and matched:
+            rest = head[len(matched):].strip()
+            cur = {"theme": matched, "badges": split_badges(rest), "fields": [], "price": 0}
             themes.append(cur)
+            # 行商售价在后续行的 td 里
+            for j in (i, i + 1, i + 2):
+                if j >= len(rows):
+                    break
+                for c in rows[j].find_all(["th", "td"]):
+                    m = re.search(r"行商售价\s*(\d+)", txt(c))
+                    if m:
+                        cur["price"] = int(m.group(1))
+                        break
+                if cur["price"]:
+                    break
+            i += 1
             continue
 
         if cur is None:
+            i += 1
             continue
 
-        row_text = " | ".join(txt(c) for c in cells)
-        m = re.search(r"行商售价\s*(\d+)", row_text)
-        if m:
-            cur["price"] = int(m.group(1))
-        for idx, c in enumerate(cells):
-            key = txt(c)
-            if key.startswith("效果") and "为" in key:
-                # 表头混入「显示算法」说明：说明存起来，正文取下一行
-                cur["legend"] = key
+        # 任意字段：th 标签 + 值（同行 td 或下一行首格）
+        if c0.name == "th":
+            label = re.sub(r"\[\s*展\s*开\s*\]|显示算法", "", head).strip()
+            value = ""
+            if len(cells) > 1:
+                value = txt(cells[1])
+            if not value and i + 1 < len(rows):
+                nxt = rows[i + 1].find_all(["th", "td"])
+                if nxt:
+                    value = txt(nxt[0])
+            value = re.sub(r"R\(%\)", "", value)
+            value = re.sub(r"\s+", " ", value).strip()
+            if "藏品符文" in value or not value:
                 if i + 1 < len(rows):
                     nxt = rows[i + 1].find_all(["th", "td"])
                     if nxt:
-                        cur["effect"] = txt(nxt[0])
-                continue
-            if key.startswith("效果"):
-                tail = key[len("效果"):].strip()
-                if tail:
-                    cur["effect"] = tail
-                elif idx + 1 < len(cells):
-                    cur["effect"] = txt(cells[idx + 1])
-                elif i + 1 < len(rows):
-                    nxt = rows[i + 1].find_all(["th", "td"])
-                    if nxt:
-                        cur["effect"] = txt(nxt[0])
-            elif key.startswith("解锁方式"):
-                if idx + 1 < len(cells) and txt(cells[idx + 1]):
-                    cur["unlock"] = txt(cells[idx + 1])
-                elif i + 1 < len(rows):
-                    nxt = rows[i + 1].find_all(["th", "td"])
-                    if nxt:
-                        cur["unlock"] = txt(nxt[0])
-            elif key.startswith("备注"):
-                if idx + 1 < len(cells):
-                    cur["note"] = txt(cells[idx + 1])
+                        alt = re.sub(r"\s+", " ", txt(nxt[0])).strip()
+                        if alt and "藏品符文" not in alt:
+                            value = alt
+            if "藏品符文" in value:
+                value = ""
+            # 公式后缀
+            if value and re.search(r"\+\d+%", value):
+                value += "（直接加算）"
+            if label and value and label not in ("效果", "解锁方式", "备注", "获取条件") or (label and value):
+                if value:
+                    cur["fields"].append({"k": label, "v": value})
+        i += 1
 
-    # 清理公式噪声：显示算法块不是藏品效果，取下一行的真实效果
-    def legend_suffix(effect: str, legend: str) -> str:
-        """把人话里出现的符号换算成加算/乘算说明，追加到括号里"""
-        parts: list[str] = []
-        legend = legend.replace("；", ";")
-        pairs = re.findall(r"(R\(%\)|R|\(%\))\s*为\s*([^;]+)", legend)
-        for sym, meaning in pairs:
-            meaning = " ".join(meaning.split())
-            if sym in effect and meaning not in parts:
-                parts.append(meaning)
-        if not parts and "直接加算" in legend:
-            parts.append("直接加算")
-        return ("（" + "；".join(parts[:3]) + "）") if parts else ""
-
-    for t in themes:
-        lg = t.get("legend") or ""
-        effect = t["effect"]
-        effect = re.sub(r"R\(%\)", "", effect)
-        effect = re.sub(r"\s+", " ", effect).strip()
-        suffix = legend_suffix(effect, lg) if lg else ""
-        if not suffix and re.search(r"\+\d+%", effect):
-            suffix = "（直接加算）"
-        t["effect"] = (effect + suffix).strip()
-        t["effect"] = re.sub(r"\s+", " ", t["effect"]).strip()
-        if "藏品符文" in t["effect"]:
-            m = re.search(r"([^，；。]{4,40}?(?:\+\d+%|\-\d+%|\d+%))", t["effect"])
-            t["effect"] = m.group(1) if m else ""
-
-    # 按肉鸽上线时间排序
-    rank = {n: i for i, n in enumerate(THEME_BY_TIME)}
-    themes.sort(key=lambda x: -rank.get(x["theme"], 99))  # 上线时间倒序（最新在前）
-
-    # 角标含义补全：行商售价存在 → 行商有售
-    for t in themes:
-        import re as _re
-
-        _m = _re.search(r"行商\s*(\d+)", t.get("badge") or "")
-        if _m and not t.get("price"):
-            t["price"] = int(_m.group(1))
-        t["badge"] = _re.sub(r"行商\s*\d+", "", t.get("badge") or "")
-        t["badge"] = _re.sub(r"显示算法|\[\s*展\s*开\s*\]|\[\s*折\s*叠\s*\]", "", t["badge"])
-        t["badge"] = _re.sub(r"\s*·\s*$", "", t["badge"].strip()).strip(" ·")
-        if "不在" in t["badge"]:
-            t["price"] = 0
-        elif not t["price"] and "不在" not in t["badge"]:
-            t["badge"] = (t["badge"] + " · 不在诡意行商出售").strip(" ·")
-
-    icon = ""
-    for im in soup.find_all("img"):
-        src = im.get("src") or ""
-        if "roguelike_topic_itempic" in src:
-            icon = ("https:" + src) if src.startswith("//") else src
+    # 稀有度：PRTS 分类 or 售价档位
+    rarity = ""
+    for c in ((d.get("parse") or {}).get("categories") or []):
+        cat = c.get("category") or ""
+        if "稀有度为" in cat:
+            if "SUPER_RARE" in cat:
+                rarity = "SUPER_RARE"
+            elif "RARE" in cat:
+                rarity = "RARE"
+            else:
+                rarity = "NONE"
             break
+    prices = [t["price"] for t in themes if t.get("price")]
+    if rarity == "NONE" and prices:
+        p = max(prices)
+        rarity = "RARE" if 10 <= p < 15 else ("SUPER_RARE" if p >= 15 else "NONE")
+    rarity = rarity or "NONE"
+    for t in themes:
+        p = t.get("price") or 0
+        t["tier"] = "low" if p < 10 else ("mid" if p < 15 else "high")
 
-    return {"title": title, "desc": desc, "themes": themes, "icon": icon}
+    return {"title": title, "desc": desc, "themes": themes, "icon": icon, "rarity": rarity}
 
 
 async def _relic_icons_for(names: list[str]) -> dict:
@@ -362,23 +358,27 @@ async def build_relic(name: str):
     for t in ((detail or {}).get("themes") or []):
         themes.append({
             "theme": t["theme"],
-            "badge": t.get("badge") or "",
-            "effect": t.get("effect") or "",
-            "unlock": t.get("unlock") or "",
-            "note": t.get("note") or "",
+            "badges": t.get("badges") or [],
+            "fields": t.get("fields") or [],
             "price": int(t.get("price") or 0),
+            "tier": t.get("tier") or "low",
         })
 
     if not themes and local:
         # PRTS 解析失败时回落本地数据
         relics = _all_relics()
         for g in [r for r in relics if r["name"] == rel_name]:
+            fields = []
+            if g.get("usage"):
+                fields.append({"k": "效果", "v": g["usage"]})
+            if g.get("obtain") or g.get("unlock"):
+                fields.append({"k": "获取条件", "v": g.get("obtain") or g.get("unlock") or ""})
             themes.append({
                 "theme": g["theme"],
-                "badge": "行商有售" if (g.get("value") or 0) > 0 else "不在诡意行商出售",
-                "effect": g.get("usage") or "",
-                "unlock": g.get("obtain") or g.get("unlock") or "",
-                "note": "",
+                "badges": ["行商有售"] if (g.get("value") or 0) > 0 else ["不在诡意行商出售"],
+                "fields": fields,
+                "price": int(g.get("value") or 0),
+                "tier": "low" if (g.get("value") or 0) < 10 else ("mid" if (g.get("value") or 0) < 15 else "high"),
             })
 
     ctx = {

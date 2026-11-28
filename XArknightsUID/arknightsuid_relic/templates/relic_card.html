@@ -87,9 +87,7 @@
         {% for part in t.badges %}<span class="chip">{{ part }}</span>{% endfor %}
         {% if t.price %}<span class="price-box price-{{ t.tier }}"><img class="stone" src="{{ stone_icon }}"><b>{{ t.price }}</b></span>{% endif %}
       </div>
-      {% if t.effect %}<div class="row"><span class="k">效果</span><span class="v">{{ t.effect }}</span></div>{% endif %}
-      {% if t.unlock %}<div class="row"><span class="k">解锁方式</span><span class="v">{{ t.unlock }}</span></div>{% endif %}
-      {% if t.note %}<div class="row"><span class="k">备注</span><span class="v">{{ t.note }}</span></div>{% endif %}
+      {% for f in t.fields %}<div class="row"><span class="k">{{ f.k }}</span><span class="v">{{ f.v }}</span></div>{% endfor %}
     </div>
     {% endfor %}
   </div>
