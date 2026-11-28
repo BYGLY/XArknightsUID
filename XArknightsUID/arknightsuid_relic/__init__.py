@@ -195,6 +195,14 @@ async def _fetch_prts_detail(name: str) -> dict | None:
             cur["price"] = int(m.group(1))
         for idx, c in enumerate(cells):
             key = txt(c)
+            if key.startswith("效果") and "为" in key:
+                # 表头混入「显示算法」说明：说明存起来，正文取下一行
+                cur["legend"] = key
+                if i + 1 < len(rows):
+                    nxt = rows[i + 1].find_all(["th", "td"])
+                    if nxt:
+                        cur["effect"] = txt(nxt[0])
+                continue
             if key.startswith("效果"):
                 tail = key[len("效果"):].strip()
                 if tail:
@@ -217,8 +225,28 @@ async def _fetch_prts_detail(name: str) -> dict | None:
                     cur["note"] = txt(cells[idx + 1])
 
     # 清理公式噪声：显示算法块不是藏品效果，取下一行的真实效果
+    def legend_suffix(effect: str, legend: str) -> str:
+        """把人话里出现的符号换算成加算/乘算说明，追加到括号里"""
+        parts: list[str] = []
+        legend = legend.replace("；", ";")
+        pairs = re.findall(r"(R\(%\)|R|\(%\))\s*为\s*([^;]+)", legend)
+        for sym, meaning in pairs:
+            meaning = " ".join(meaning.split())
+            if sym in effect and meaning not in parts:
+                parts.append(meaning)
+        if not parts and "直接加算" in legend:
+            parts.append("直接加算")
+        return ("（" + "；".join(parts[:3]) + "）") if parts else ""
+
     for t in themes:
-        t["effect"] = re.sub(r"R\(%\)", "", t["effect"])
+        lg = t.get("legend") or ""
+        effect = t["effect"]
+        effect = re.sub(r"R\(%\)", "", effect)
+        effect = re.sub(r"\s+", " ", effect).strip()
+        suffix = legend_suffix(effect, lg) if lg else ""
+        if not suffix and re.search(r"\+\d+%", effect):
+            suffix = "（直接加算）"
+        t["effect"] = (effect + suffix).strip()
         t["effect"] = re.sub(r"\s+", " ", t["effect"]).strip()
         if "藏品符文" in t["effect"]:
             m = re.search(r"([^，；。]{4,40}?(?:\+\d+%|\-\d+%|\d+%))", t["effect"])
