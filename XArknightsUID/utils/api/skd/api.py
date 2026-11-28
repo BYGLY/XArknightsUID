@@ -1,0 +1,14 @@
+ARK_API_USER = "https://zonai.skland.com/api/v1/user"
+
+ARK_REFRESH_TOKEN = "https://zonai.skland.com/api/v1/auth/refresh"
+
+ARK_PLAYER_INFO = "https://zonai.skland.com/api/v1/game/player/info"
+ARK_GEN_CRED_BY_CODE = "https://zonai.skland.com/api/v1/user/auth/generate_cred_by_code"
+
+ARK_BINDING = "https://zonai.skland.com/api/v1/game/player/binding"
+
+ARK_SKD_SIGN = "https://zonai.skland.com/api/v1/game/attendance"
+
+ARK_SKD_CHECKIN = "https://zonai.skland.com/api/v1/score/checkin"
+
+ARK_SKD_CHECKIN_INFO = "https://zonai.skland.com/api/v1/score/ischeckin"

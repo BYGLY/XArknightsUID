@@ -1,0 +1,888 @@
+﻿?<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arknights Player Card</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Source+Han+Sans+CN:wght@400;700;800&display=swap');
+
+        :root {
+            --c-bg: #0e1116;
+            --c-accent: #ffe600;
+            --c-text: #ffffff;
+            --c-subtext: #8b8b8b;
+            --c-grid: rgba(255, 255, 255, 0.03);
+            
+            --r-6: #ff4e20;
+            --r-5: #ffc900;
+            --r-4: #a366ff;
+            --r-3: #0091ff;
+            --r-2: #34c84a;
+            --r-1: #9e9e9e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            width: 1000px;
+            min-height: 1000px;
+            background-color: var(--c-bg);
+            font-family: 'Source Han Sans CN', 'Noto Sans SC', sans-serif;
+            color: var(--c-text);
+            overflow-x: hidden;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+        }
+
+        .bg-layer {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background: radial-gradient(circle at 50% 20%, #1a1b20 0%, #0e1116 80%);
+        }
+
+        .grid-deco {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(var(--c-grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--c-grid) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -1;
+            mask-image: linear-gradient(to bottom, black 20%, transparent 100%);
+        }
+
+        .header-section {
+            display: flex;
+            gap: 30px;
+            align-items: flex-start;
+        }
+
+        .avatar-box {
+            width: 130px;
+            height: 130px;
+            flex-shrink: 0;
+            border: 2px solid rgba(255,255,255,0.2);
+            background: #111;
+            position: relative;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+        .avatar-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 130px;
+        }
+
+        .user-name {
+            font-size: 60px;
+            font-weight: 800;
+            line-height: 1;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .uid-tag {
+            font-family: 'Oswald', 'JetBrains Mono', monospace;
+            font-size: 16px;
+            color: var(--c-subtext);
+            background: rgba(255,255,255,0.05);
+            padding: 4px 8px;
+            border-radius: 4px;
+            letter-spacing: 1px;
+            vertical-align: middle;
+        }
+
+        .channel-tag {
+            font-family: 'Oswald', 'JetBrains Mono', monospace;
+            font-size: 15px;
+            font-weight: 600;
+            color: #7ec8ff;
+            background: rgba(0, 180, 255, 0.12);
+            border: 1px solid rgba(0, 180, 255, 0.35);
+            padding: 3px 12px;
+            border-radius: 999px;
+            letter-spacing: 2px;
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .channel-tag.b-server {
+            color: #ff9fe0;
+            background: rgba(255, 120, 200, 0.12);
+            border-color: rgba(255, 120, 200, 0.35);
+        }
+
+        .awake-date {
+            font-family: 'Oswald', monospace;
+            color: #aaa;
+            background: rgba(40, 40, 40, 0.8);
+            padding: 6px 12px;
+            border-radius: 2px;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            align-self: flex-start;
+            border-left: 3px solid var(--c-subtext);
+            max-width: 100%;
+        }
+
+        .resume-text {
+            font-family: 'Source Han Sans CN', 'Noto Sans SC', sans-serif;
+            color: #c9c9c9;
+            font-size: 14px;
+            border-left: 1px solid rgba(255,255,255,0.15);
+            padding-left: 14px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 420px;
+        }
+        /* 游戏内无个性签名接口，个性签名功能已删除 */
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-auto-rows: 140px;
+            gap: 15px;
+        }
+
+        .dash-card {
+            background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
+            border: 1px solid rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+
+        .card-stage {
+            grid-column: 1 / 3;
+            align-items: flex-start;
+            justify-content: space-between;
+            background-color: rgba(255,255,255,0.06);
+        }
+
+        .card-medal {
+            grid-column: 3 / 4;
+        }
+
+        .card-auth {
+            grid-column: 4 / 5;
+        }
+
+        .stat-num {
+            font-family: 'Oswald', sans-serif;
+            font-weight: 700;
+            font-size: 64px;
+            line-height: 1;
+            color: #fff;
+        }
+        
+        .stat-label {
+            font-size: 22px;
+            color: var(--c-subtext);
+            margin-top: 10px;
+        }
+
+        /* 助战（与干员卡片同样式） */
+        .assist-wrap {
+            display: grid;
+            grid-template-columns: 60% 1fr;
+            gap: 30px;
+            align-items: stretch;
+        }
+
+        .char-grid.assist-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .medal-panel {
+            flex: 1;
+            display: grid;
+            grid-template-rows: auto minmax(0, 1fr);
+            background: linear-gradient(135deg, rgba(255,255,255,0.07) 0%, rgba(255,255,255,0.02) 100%);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 8px;
+            padding: 12px 12px 0 12px;
+        }
+
+        .medal-panel-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--c-text);
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .medal-panel-title span {
+            font-family: 'Oswald', monospace;
+            font-size: 15px;
+            font-weight: 400;
+            color: var(--c-subtext);
+        }
+
+        .medal-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-auto-rows: auto;
+            gap: 0;
+            width: 100%;
+            align-content: center;
+        }
+
+        .medal-item {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            background: none;
+            border: none;
+            border-radius: 0;
+            overflow: visible;
+            display: block;
+            line-height: 0;
+        }
+
+        .medal-item img {
+            width: 118%;
+            height: auto;
+            margin-left: -9%;
+            margin-top: 16%;
+            display: block;
+        }
+
+        /* 游戏数据板块 */
+        .game-data-section {
+            margin-top: 28px;
+        }
+
+        .game-data-header {
+            display: flex;
+            align-items: baseline;
+            gap: 14px;
+            margin-bottom: 14px;
+        }
+
+        .game-data-title {
+            font-size: 34px;
+            font-weight: 800;
+            color: var(--c-text);
+            line-height: 1;
+        }
+
+        .game-data-title-en {
+            font-family: 'Oswald', monospace;
+            font-size: 16px;
+            color: var(--c-subtext);
+            letter-spacing: 3px;
+        }
+
+        .game-data-tabs {
+            display: none;
+        }
+
+        .game-data-tab {
+            padding: 7px 18px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.06);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: var(--c-subtext);
+            font-size: 18px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .game-data-tab.active {
+            background: rgba(0, 180, 255, 0.15);
+            border-color: rgba(0, 180, 255, 0.4);
+            color: #7ec8ff;
+        }
+
+        .game-data-block {
+            margin-bottom: 24px;
+        }
+
+        .game-data-block-title {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            font-size: 21px;
+            font-weight: 700;
+            color: var(--c-text);
+            margin-bottom: 12px;
+        }
+
+        .game-data-block-title .gd-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            background: var(--c-accent);
+            transform: skewX(-15deg);
+        }
+
+        .game-data-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+        }
+
+        .game-data-card {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            aspect-ratio: 3 / 2;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .game-data-card img.gd-img {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .game-data-card .gd-overlay {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 9px 10px 8px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.45) 55%, transparent 100%);
+        }
+
+        .game-data-card .gd-name {
+            font-size: 16px;
+            font-weight: 700;
+            color: #ffffff;
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+        }
+
+        .game-data-card .gd-val {
+            font-size: 13px;
+            color: #c9d3e0;
+            font-family: 'Oswald', monospace;
+            line-height: 1.3;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 2px;
+        }
+
+        .game-data-card .gd-noimg {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 8px;
+            color: #9aa4b6;
+            font-size: 15px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .game-data-card.gd-noimgcard .gd-overlay .gd-name {
+            display: none;
+        }
+
+        .char-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 2px solid rgba(255,255,255,0.1);
+            padding-bottom: 10px;
+        }
+
+        .section-title {
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-title::before {
+            content: '';
+            display: block;
+            width: 8px;
+            height: 28px;
+            background: var(--c-accent);
+            transform: skewX(-20deg);
+        }
+
+        .char-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 15px;
+        }
+
+        .char-card {
+            position: relative;
+            aspect-ratio: 180 / 280;
+            background: #222;
+            border-radius: 4px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .char-img {
+            width: 100%;
+            height: 86%;
+            object-fit: cover;
+            object-position: top center;
+            background: #333;
+        }
+
+        .char-left-info {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            z-index: 2;
+        }
+
+        .char-prof {
+            font-family: 'Source Han Sans CN', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            color: #fff;
+            background: rgba(0,0,0,0.55);
+            padding: 2px 6px;
+            border-radius: 3px;
+            backdrop-filter: blur(4px);
+        }
+
+        .char-prof-icon {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            background: rgba(0,0,0,0.55);
+            border-radius: 4px;
+            padding: 2px;
+            backdrop-filter: blur(4px);
+        }
+
+        .potential-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            z-index: 2;
+            background: rgba(0, 0, 0, 0.45);
+            border-radius: 4px;
+            padding: 2px;
+            line-height: 0;
+            backdrop-filter: blur(4px);
+        }
+
+        .potential-badge img {
+            width: 22px;
+            height: 22px;
+            object-fit: contain;
+            display: block;
+        }
+
+        .char-lvl {
+            position: absolute;
+            bottom: 45px;
+            right: 5px;
+            font-family: 'Oswald', sans-serif;
+            font-weight: 700;
+            font-size: 30px;
+            color: #fff;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.9);
+            z-index: 2;
+        }
+
+        .evolve-phase {
+            position: absolute;
+            bottom: 42px;
+            left: 6px;
+            z-index: 2;
+            background: rgba(0,0,0,0.5);
+            border-radius: 4px;
+            padding: 2px;
+            line-height: 0;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+            backdrop-filter: blur(4px);
+        }
+
+        .evolve-phase img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
+            display: block;
+        }
+        
+        .char-lvl small {
+            font-size: 18px;
+            font-weight: 400;
+            margin-right: 2px;
+        }
+
+        .name-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 14%;
+            background: #e6e6e6;
+            display: flex;
+            align-items: center;
+            padding-left: 10px;
+            z-index: 2;
+        }
+
+        .ch-name {
+            color: #1a1a1a;
+            font-family: 'Source Han Sans CN', sans-serif;
+            font-weight: 800;
+            font-size: 16px;
+            line-height: 1;
+            
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 90%;
+        }
+
+        .rarity-line {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: var(--c-subtext);
+        }
+
+        .r-6 { background: var(--r-6); }
+        .r-5 { background: var(--r-5); }
+        .r-4 { background: var(--r-4); }
+        .r-3 { background: var(--r-3); }
+        .r-2 { background: var(--r-2); }
+        .r-1 { background: var(--r-1); }
+
+        .footer-note {
+            text-align: center;
+            color: rgba(255,255,255,0.25);
+            font-size: 13px;
+            letter-spacing: 2px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="bg-layer"></div>
+    <div class="grid-deco"></div>
+
+    <div class="container">
+        
+        <div class="header-section">
+            <div class="avatar-box">
+                {% if secretaryAvatar %}
+                <img src="{{ secretaryAvatar }}">
+                {% else %}
+                <div style="width:100%; height:100%; display:flex; justify-content:center; align-items:center; font-size:40px; color:#333;">?</div>
+                {% endif %}
+            </div>
+            <div class="user-info">
+                <div class="user-name">
+                    Dr.{{ name }}
+                    <span class="uid-tag">UID {{ uid }}</span>
+                    <span class="channel-tag{% if channelName == 'B服' %} b-server{% endif %}">{{ channelName }}</span>
+                </div>
+                <div class="awake-date">
+                    <span>入职日：{{ registerTs if registerTs else 'UNKNOWN' }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <div class="dash-card card-stage">
+                <div class="stat-num" style="font-size: 36px;">{{ mainStageProgress }}</div>
+                <div class="stat-label">主线进度</div>
+            </div>
+
+            <div class="dash-card card-medal">
+                <div class="stat-num">{{ medalTotal if medalTotal is not none else 0 }}</div>
+                <div class="stat-label">{{ medalLabel if medalLabel is defined else "蚀刻章" }}</div>
+            </div>
+
+            <div class="dash-card card-auth">
+                <div class="stat-num">{{ level }}</div>
+                <div class="stat-label">博士等级</div>
+            </div>
+
+            <div class="dash-card">
+                <div class="stat-num">{{ charCnt }}</div>
+                <div class="stat-label">干员</div>
+            </div>
+            <div class="dash-card">
+                <div class="stat-num">{{ skinCnt }}</div>
+                <div class="stat-label">时装</div>
+            </div>
+            <div class="dash-card">
+                <div class="stat-num">{{ furnitureCnt }}</div>
+                <div class="stat-label">{{ furnitureLabel }}</div>
+            </div>
+            <div class="dash-card">
+                <div class="stat-num"><small style="font-size:36px;">{{ apCurrent }}/{{ apMax }}</small></div>
+                <div class="stat-label">理智</div>
+            </div>
+        </div>
+
+        {% if assists %}
+        <div class="char-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <span style="font-family:'Oswald'; color:#aaa; font-weight:400; font-size:24px;">[</span> 
+                    助战 
+                    <span style="font-family:'Oswald'; color:#aaa; font-weight:400; font-size:24px;">]</span>
+                </div>
+                <div class="section-sub" style="font-size:20px; color:var(--c-subtext);">共{{ assists|length }} 名</div>
+            </div>
+
+            <div class="assist-wrap">
+                <div class="char-grid assist-grid">
+                    {% for char in assists %}
+                    <div class="char-card">
+                        {% if char.avatar %}
+                        <img class="char-img" src="{{ char.avatar }}">
+                        {% else %}
+                        <div class="char-img" style="display:flex;justify-content:center;align-items:center;color:#666;">NO IMG</div>
+                        {% endif %}
+
+                        <div class="char-left-info">
+                            {% if char.profession and profIcons.get(char.profession) %}
+                            <img class="char-prof-icon" src="{{ profIcons[char.profession] }}">
+                            {% elif char.profession %}
+                            <div class="char-prof">{{ char.profession }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="potential-badge">
+                            {% set pot = char.potentialRank + 1 %}{% if pot > 5 %}{% set pot = 5 %}{% endif %}
+                            {% if potIcons.get(pot|string) %}<img src="{{ potIcons[pot|string] }}">{% else %}潜{{ pot }}{% endif %}
+                        </div>
+
+                        <div class="evolve-phase">
+                            {% if eliteIcons.get(char.evolvePhase|string) %}
+                            <img src="{{ eliteIcons[char.evolvePhase|string] }}">
+                            {% elif char.evolvePhase > 0 %}精{{ char.evolvePhase }}{% endif %}
+                        </div>
+                        <div class="char-lvl"><small>Lv.</small>{{ char.level }}</div>
+
+                        <div class="name-bar">
+                            <div class="ch-name">{{ char.name }}</div>
+                            <div class="rarity-line r-{{ char.rarity }}"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                {% if medals %}
+                <div class="medal-panel">
+                    <div class="medal-panel-title">蚀刻章套组</div>
+                    <div class="medal-grid">
+                        {% for m in medals %}
+                        <div class="medal-item">
+                            {% if m.b64 %}<img src="{{ m.b64 }}">{% endif %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        {% if gameData %}
+        <div class="game-data-section">
+            <div class="game-data-header">
+                <div class="game-data-title">游戏数据</div>
+                <div class="game-data-title-en">GAME DATA</div>
+            </div>
+
+            {% if gameData.side_story %}
+            <div class="game-data-block">
+                <div class="game-data-block-title"><span class="gd-dot"></span>SideStory</div>
+                <div class="game-data-grid">
+                    {% for r in gameData.side_story %}
+                    <div class="game-data-card{% if not r.img %} gd-noimgcard{% endif %}">
+                        {% if r.img %}
+                        <img class="gd-img" src="{{ r.img }}">
+                        {% else %}
+                        <div class="gd-noimg">{{ r.name }}</div>
+                        {% endif %}
+                        <div class="gd-overlay">
+                            <div class="gd-name">{{ r.name }}</div>
+                            <div class="gd-val">已完成 {{ r.done }}/{{ r.total }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if gameData.rogue %}
+            <div class="game-data-block">
+                <div class="game-data-block-title"><span class="gd-dot"></span>集成战略</div>
+                <div class="game-data-grid">
+                    {% for r in gameData.rogue %}
+                    <div class="game-data-card{% if not r.img %} gd-noimgcard{% endif %}">
+                        {% if r.img %}
+                        <img class="gd-img" src="{{ r.img }}">
+                        {% else %}
+                        <div class="gd-noimg">{{ r.name }}</div>
+                        {% endif %}
+                        <div class="gd-overlay">
+                            <div class="gd-name">{{ r.name }}</div>
+                            <div class="gd-val">投资 {{ r.bank }} · 解锁 {{ r.relic }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+{% if gameData.security %}
+            <div class="game-data-block">
+                <div class="game-data-block-title"><span class="gd-dot"></span>保全派驻</div>
+                <div class="game-data-grid">
+                    {% for s in gameData.security %}
+                    <div class="game-data-card{% if not s.img %} gd-noimgcard{% endif %}">
+                        {% if s.img %}
+                        <img class="gd-img" src="{{ s.img }}">
+                        {% else %}
+                        <div class="gd-noimg">{{ s.name }}</div>
+                        {% endif %}
+                        <div class="gd-overlay">
+                            <div class="gd-name">{{ s.name }}</div>
+                            <div class="gd-val">最高进度 {{ s.best }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if gameData.annihilation %}
+            <div class="game-data-block">
+                <div class="game-data-block-title"><span class="gd-dot"></span>剿灭作战</div>
+                <div class="game-data-grid">
+                    {% for c in gameData.annihilation %}
+                    <div class="game-data-card{% if not c.img %} gd-noimgcard{% endif %}">
+                        {% if c.img %}
+                        <img class="gd-img" src="{{ c.img }}">
+                        {% else %}
+                        <div class="gd-noimg">{{ c.name }}</div>
+                        {% endif %}
+                        <div class="gd-overlay">
+                            <div class="gd-name">{{ c.name }}</div>
+                            <div class="gd-val">最高剿灭 {{ c.maxKills }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="char-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <span style="font-family:'Oswald'; color:#aaa; font-weight:400; font-size:24px;">[</span> 
+                    干员 
+                    <span style="font-family:'Oswald'; color:#aaa; font-weight:400; font-size:24px;">]</span>
+                </div>
+                <div class="section-sub" style="font-size:18px; color:var(--c-subtext);">共{{ chars|length }} 名 · 精二优先，同级按等级降序</div>
+            </div>
+
+            <div class="char-grid">
+                {% for char in chars %}
+                <div class="char-card">
+                    {% if char.avatar %}
+                    <img class="char-img" src="{{ char.avatar }}">
+                    {% else %}
+                    <div class="char-img" style="display:flex;justify-content:center;align-items:center;color:#666;">NO IMG</div>
+                    {% endif %}
+
+                    <div class="char-left-info">
+                        {% if char.profession and profIcons.get(char.profession) %}
+                        <img class="char-prof-icon" src="{{ profIcons[char.profession] }}">
+                        {% elif char.profession %}
+                        <div class="char-prof">{{ char.profession }}</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="potential-badge">
+                        {% set pot = char.potentialRank + 1 %}{% if pot > 5 %}{% set pot = 5 %}{% endif %}
+                        {% if potIcons.get(pot|string) %}<img src="{{ potIcons[pot|string] }}">{% else %}潜{{ pot }}{% endif %}
+                    </div>
+
+                    <div class="evolve-phase">
+                        {% if eliteIcons.get(char.evolvePhase|string) %}
+                        <img src="{{ eliteIcons[char.evolvePhase|string] }}">
+                        {% elif char.evolvePhase > 0 %}精{{ char.evolvePhase }}{% endif %}
+                    </div>
+                    <div class="char-lvl"><small>Lv.</small>{{ char.level }}</div>
+
+                    <div class="name-bar">
+                        <div class="ch-name">{{ char.name }}</div>
+                        <div class="rarity-line r-{{ char.rarity }}"></div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="footer-note">Power by GsCore &amp; Created By XArknightsUID</div>
+
+    </div>
+</body>
+</html>

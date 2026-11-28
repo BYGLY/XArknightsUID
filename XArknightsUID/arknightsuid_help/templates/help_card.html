@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#05080c;font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;color:#e8f4f2}
+.wrap{width:1000px;background:
+  radial-gradient(900px 420px at 8% -8%, rgba(70,190,210,.20), transparent 62%),
+  radial-gradient(760px 380px at 96% 2%, rgba(140,120,255,.16), transparent 64%),
+  linear-gradient(180deg,#0d171b 0%,#070c10 100%);
+  padding:0 0 22px}
+.head{display:flex;align-items:center;gap:18px;padding:28px 32px 18px}
+.head img{width:74px;height:74px;border-radius:18px;object-fit:cover;
+  border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 26px -14px #000}
+.t1{font-size:30px;font-weight:800;letter-spacing:.02em;
+  background:linear-gradient(100deg,#fff,#a9f6e2 55%,#8fa8ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.t2{margin-top:6px;font-size:13px;color:#7f9a97;letter-spacing:.04em}
+.badge{margin-left:auto;text-align:right;font-size:12px;color:#7f9a97;line-height:1.9}
+.badge b{color:#9ff3dd;font-weight:600}
+.prefix{padding:0 32px 6px;font-size:12px;color:#6f8f8b}
+.prefix code{color:#9ff3dd;background:rgba(89,230,192,.10);border:1px solid rgba(89,230,192,.22);
+  border-radius:6px;padding:2px 7px;margin:0 3px}
+.cat{padding:16px 32px 0}
+.cat-h{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:#cfe9e4;margin-bottom:10px}
+.cat-h:before{content:"";width:4px;height:15px;border-radius:2px;background:#59e6c0}
+.cat-h small{font-weight:400;font-size:12px;color:#6f8f8b}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 14px}
+.cmd{display:flex;gap:10px;padding:9px 12px;border-radius:10px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.08)}
+.cmd .n{flex:0 0 auto;font-size:13px;font-weight:700;color:#a9f6e2;
+  background:rgba(89,230,192,.10);border:1px solid rgba(89,230,192,.22);
+  border-radius:7px;padding:2px 8px;height:22px;line-height:18px;white-space:nowrap}
+.cmd .d{font-size:12px;color:#8fa7a3;line-height:1.6;min-width:0}
+.cmd .d em{display:block;font-style:normal;color:#5f7c78;font-size:11px}
+.foot{margin-top:20px;padding:0 32px;display:flex;font-size:12px;color:#4f6b67}
+.foot .r{margin-left:auto}
+</style></head><body>
+<div class="container wrap">
+  <div class="head">
+    {% if icon %}<img src="{{ icon }}">{% endif %}
+    <div>
+      <div class="t1">方舟助手 · 命令总览</div>
+      <div class="t2">Arknights · {{ version }} · Client {{ client }}</div>
+    </div>
+    <div class="badge">
+      共 <b>{{ total }}</b> 个命令<br>
+      资源版本 <b>{{ res }}</b>
+    </div>
+  </div>
+  <div class="prefix">命令前缀：{% for p in prefixes %}<code>{{ p }}</code>{% endfor %}（例：ark帮助 / mrfz帮助）</div>
+
+  {% for c in cats %}
+  <div class="cat">
+    <div class="cat-h">{{ c.name }}{% if c.desc %}<small>{{ c.desc }}</small>{% endif %}</div>
+    <div class="grid">
+      {% for it in c.data %}
+      <div class="cmd">
+        <span class="n">{{ it.name }}{% if it.need_admin %} · 管理{% endif %}</span>
+        <span class="d">{{ it.desc }}{% if it.eg %}<em>例：{{ it.eg }}</em>{% endif %}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="foot">
+    <span>Power by GsCore &amp; Created By XArknightsUID</span>
+    <span class="r">{{ generated }}</span>
+  </div>
+</div>
+</body></html>
