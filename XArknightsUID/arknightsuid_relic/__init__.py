@@ -363,7 +363,7 @@ async def build_relic(name: str):
     ctx = {
         "name": rel_name,
         "icon": icon,
-        "stone_icon": _prts_file_url("图标_源石锭.png"),
+        "stone_icon": _prts_file_url("集成战略_道具_源石锭.png"),
         "desc": (detail or {}).get("desc") or (local or {}).get("description") or "",
         "badges": _badges(local) if local else [{"k": "藏品", "c": "NONE"}],
         "themes": themes,
