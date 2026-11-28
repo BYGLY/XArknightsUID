@@ -15,7 +15,7 @@ from ..arknightsuid_card.render_utils import render_html
 from ..utils.ark_api import ark_skd_api
 from ..utils.database.models import ArknightsBind, ArknightsUser
 from ..utils.error_reply import UID_HINT
-from ..utils.fuzzy import match, send_choices
+from ..utils.fuzzy import announce, match, send_choices
 
 sv_ark_myop = SV("ark我的", priority=5)
 TEMPLATE_DIR = Path(__file__).parent / "templates"
@@ -187,12 +187,15 @@ async def send_myop(bot: Bot, ev: Event):
     name = (ev.text or "").strip()
     if not name:
         return await bot.send("用法：ark我的 <干员名>，例如 ark我的 能天使")
+    raw_name = name
     res0 = await match(ev, name, "myop", _char_names(), "选择干员")
     if res0 is None:
         return
     if isinstance(res0, (bytes, bytearray)):
         return await send_choices(bot, res0, name)
     name = res0
+
+    await announce(bot, raw_name, name)
 
     uid = await ArknightsBind.get_uid_by_game(ev.user_id, ev.bot_id)
     if not uid:

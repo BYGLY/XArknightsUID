@@ -123,3 +123,10 @@ async def send_choices(bot, img, raw: str):
         MessageSegment.text(f"「{raw}」匹配到多个结果，请发送序号选择（{TTL} 秒内）："),
         MessageSegment.image(img),
     ])
+
+
+async def announce(bot, raw: str, resolved: str):
+    """模糊补全时先提示一次：能天 → 能天使"""
+    raw = (raw or "").strip()
+    if raw and resolved and raw != resolved:
+        await bot.send(f"「{raw}」→「{resolved}」")

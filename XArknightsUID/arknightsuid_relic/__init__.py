@@ -9,7 +9,7 @@ from gsuid_core.models import Event
 from gsuid_core.sv import SV
 
 from ..arknightsuid_card.render_utils import render_html
-from ..utils.fuzzy import match, send_choices
+from ..utils.fuzzy import announce, match, send_choices
 
 sv_ark_relic = SV("ark藏品", priority=4)
 TEMPLATE_DIR = Path(__file__).parent / "templates"
@@ -380,12 +380,15 @@ async def send_relic(bot: Bot, ev: Event):
     _names = await _prts_relic_names()
     if not _names:
         _names = [r["name"] for r in _all_relics()]
+    raw_name = name
     _res = await match(ev, name, "relic", _names, "选择藏品")
     if _res is None:
         return
     if isinstance(_res, (bytes, bytearray)):
         return await send_choices(bot, _res, name)
     name = _res
+
+    await announce(bot, raw_name, name)
     res = await build_relic(name)
     if isinstance(res, str):
         return await bot.send(res)

@@ -12,7 +12,7 @@ from gsuid_core.models import Event
 from gsuid_core.segment import MessageSegment
 from gsuid_core.sv import SV
 
-from ..utils.fuzzy import match, send_choices
+from ..utils.fuzzy import announce, match, send_choices
 
 sv_wikishot = SV("ark图鉴", priority=3)
 
@@ -210,12 +210,15 @@ async def send_wiki_shots(bot: Bot, ev: Event):
     parts = raw.split()
     name = parts[0]
     only = " ".join(parts[1:]) if len(parts) > 1 else ""
+    raw_name = name
     _res = await match(ev, name, "wikishot", _char_names(), "选择干员")
     if _res is None:
         return
     if isinstance(_res, (bytes, bytearray)):
         return await send_choices(bot, _res, name)
     name = _res
+
+    await announce(bot, raw_name, name)
     await bot.logger.info(f"[XArknightsUID·图鉴] 获取 {name} 分区={only or '全部'}")
     url = BASE + quote(name)
     await bot.send(f"正在获取「{name}」的图鉴，请稍候…")

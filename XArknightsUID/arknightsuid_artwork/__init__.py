@@ -10,7 +10,7 @@ from gsuid_core.logger import logger
 from gsuid_core.models import Event
 from gsuid_core.sv import SV
 
-from ..utils.fuzzy import match, send_choices
+from ..utils.fuzzy import announce, match, send_choices
 
 sv_artwork = SV("ark立绘", priority=3)
 
@@ -68,12 +68,15 @@ def _char_names() -> list[str]:
 async def send_artwork(bot: Bot, ev: Event):
     name = (ev.text or "").strip()
     if name:
+        raw_name = name
         res = await match(ev, name, "artwork", _char_names(), "选择干员")
         if res is None:
             return
         if isinstance(res, (bytes, bytearray)):
             return await send_choices(bot, res, name)
         name = res
+
+        await announce(bot, raw_name, name)
     if not name:
         return await bot.send("用法：ark立绘 <干员名>\n例：ark立绘 能天使")
 
