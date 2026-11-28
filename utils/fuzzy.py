@@ -84,7 +84,8 @@ def has_pending(ev, kind: str) -> bool:
     return True
 
 
-async def match(ev, raw: str, kind: str, all_names: list[str], title: str = "请选择", icons: dict | None = None, icon_fetcher=None) -> str | None:
+async def match(ev, raw: str, kind: str, all_names: list[str], title: str = "请选择",
+                icons: dict | None = None, icon_fetcher=None, tags: dict | None = None) -> str | None:
     """精确命中返回原名；唯一模糊命中返回补全名；多个或需要选择时返回 None 并已发送列表"""
     raw = (raw or "").strip()
     if not raw:
@@ -108,7 +109,8 @@ async def match(ev, raw: str, kind: str, all_names: list[str], title: str = "请
         return raw  # 交给命令自己报「没找到」
     if len(cands) == 1:
         return cands[0]
-    if len(cands) > 10:
+    total = len(cands)
+    if total > 10:
         cands = cands[:10]
     remember(ev, kind, cands)
     icons = dict(icons or {})
@@ -124,6 +126,9 @@ async def match(ev, raw: str, kind: str, all_names: list[str], title: str = "请
         "items": cands,
         "icons": icons,
         "ttl": TTL,
+        "total": total,
+        "truncated": total > len(cands),
+        "tags": tags or {},
     })
     return img  # type: ignore[return-value]
 

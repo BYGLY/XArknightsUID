@@ -10,13 +10,14 @@ sv_ark_item = SV("ark物品", priority=4)
 SV_NAME = "ark物品"
 
 
-async def _all_names_and_icons() -> tuple[list[str], dict[str, str]]:
+async def _all_names_and_icons() -> tuple[list[str], dict[str, str], dict[str, str]]:
     """汇总藏品与引擎配件（加工品/自然物/概念体）"""
     from ..arknightsuid_craft import _fetch_items
     from ..arknightsuid_relic import _all_relics, _prts_relic_names
 
     names: list[str] = []
     icons: dict[str, str] = {}
+    tags: dict[str, str] = {}
 
     # 藏品
     try:
@@ -24,6 +25,7 @@ async def _all_names_and_icons() -> tuple[list[str], dict[str, str]]:
         for n in relic_names:
             if n not in icons:
                 names.append(n)
+            tags.setdefault(n, "藏品")
         for r in _all_relics():
             if r.get("iconId"):
                 icons[r["name"]] = (
@@ -42,10 +44,11 @@ async def _all_names_and_icons() -> tuple[list[str], dict[str, str]]:
             names.append(n)
             if it.get("icon"):
                 icons[n] = it["icon"]
+            tags[n] = it.get("cat") or "配件"
     except Exception as e:
         logger.warning(f"[XArknightsUID·物品] 配件列表失败: {e}")
 
-    return names, icons
+    return names, icons, tags
 
 
 async def _icon_fetcher(missing: list[str]) -> dict[str, str]:
@@ -94,10 +97,10 @@ async def send_item(bot: Bot, ev: Event):
         return await bot.send(
             "用法：ark物品 名称（全局检索藏品/加工品/自然物/概念体）"
         )
-    names, icons = await _all_names_and_icons()
+    names, icons, tags = await _all_names_and_icons()
     if not names:
         return await bot.send("物品数据获取失败，请稍后再试")
-    res = await match(ev, raw, "item", names, "选择物品", icons, _icon_fetcher)
+    res = await match(ev, raw, "item", names, "选择物品", icons, _icon_fetcher, tags)
     if res is None:
         return
     if isinstance(res, (bytes, bytearray)):

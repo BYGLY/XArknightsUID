@@ -21,12 +21,13 @@ body{background:#05080c;font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;
 </style></head><body>
 <div class="container">
   <div class="t1">{{ title }}</div>
-  <div class="sub">关键词「{{ keyword }}」匹配到 {{ items|length }} 个结果，{{ ttl }} 秒内回复序号</div>
+  <div class="sub">关键词「{{ keyword }}」匹配到 {{ total or items|length }} 个结果{% if truncated %}，仅显示前 {{ items|length }} 条{% endif %}，{{ ttl }} 秒内回复序号</div>
   <div class="list">
     {% for it in items %}
-    <div class="item"><span class="num">{{ loop.index }}</span>{% if icons and icons.get(it) %}<img class="pic" src="{{ icons[it] }}">{% endif %}<span class="nm">{{ it }}</span></div>
+    <div class="item"><span class="num">{{ loop.index }}</span>{% if icons and icons.get(it) %}<img class="pic" src="{{ icons[it] }}">{% endif %}<span class="nm">{{ it }}</span>{% if tags and tags.get(it) %}<span class="tag">{{ tags[it] }}</span>{% endif %}</div>
     {% endfor %}
   </div>
+  {% if truncated %}<div class="more">⚠ 结果超过 <b>10</b> 条，仅显示前 10 条，请输入更精确的关键词</div>{% endif %}
   <div class="foot">Power by GsCore &amp; Created By XArknightsUID</div>
 </div>
 </body></html>

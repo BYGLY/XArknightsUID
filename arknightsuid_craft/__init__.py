@@ -237,7 +237,8 @@ async def send_craft(bot: Bot, ev: Event):
         return await bot.send("获取引擎配件数据失败，请稍后再试")
     names = list(items)
     res = await match(ev, raw, "craft", names, "选择配件",
-                      {n: items[n]["icon"] for n in names if items[n].get("icon")})
+                      {n: items[n]["icon"] for n in names if items[n].get("icon")},
+                      None, {n: items[n].get("cat") or "配件" for n in names})
     if res is None:
         return
     if isinstance(res, (bytes, bytearray)):
