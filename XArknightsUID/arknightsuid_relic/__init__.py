@@ -79,7 +79,7 @@ def _badges(r: dict) -> list[dict]:
     if r["canSacrifice"]:
         out.append({"k": "可拆解", "c": "SAC"})
     if r["value"] > 0:
-        out.append({"k": f"行商 {r['value']}源石锭", "c": "SHOP"})
+        out.append({"k": str(r["value"]), "c": "SHOP", "price": int(r["value"])})
     else:
         out.append({"k": "不可购买", "c": "NOSHOP"})
     return out
@@ -284,12 +284,16 @@ async def _fetch_prts_detail(name: str) -> dict | None:
 
     # 角标含义补全：行商售价存在 → 行商有售
     for t in themes:
+        import re as _re
+
+        _m = _re.search(r"行商\s*(\d+)", t.get("badge") or "")
+        if _m and not t.get("price"):
+            t["price"] = int(_m.group(1))
+        t["badge"] = _re.sub(r"行商\s*\d+", "", t.get("badge") or "")
+        t["badge"] = _re.sub(r"\s*·\s*$", "", t["badge"].strip()).strip(" ·")
         if "不在" in t["badge"]:
             t["price"] = 0
-            continue
-        if t["price"] and "行商" not in t["badge"]:
-            t["badge"] = (t["badge"] + f" · 行商 {t['price']}").strip(" ·")
-        elif not t["price"] and "行商" not in t["badge"]:
+        elif not t["price"] and "不在" not in t["badge"]:
             t["badge"] = (t["badge"] + " · 不在诡意行商出售").strip(" ·")
 
     icon = ""
@@ -359,6 +363,7 @@ async def build_relic(name: str):
     ctx = {
         "name": rel_name,
         "icon": icon,
+        "stone_icon": _prts_file_url("图标_源石锭.png"),
         "desc": (detail or {}).get("desc") or (local or {}).get("description") or "",
         "badges": _badges(local) if local else [{"k": "藏品", "c": "NONE"}],
         "themes": themes,

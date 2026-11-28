@@ -37,7 +37,9 @@ body{background:#05080c;font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;
   padding:1px 7px;border-radius:6px;background:rgba(255,215,106,.10);border:1px solid rgba(255,215,106,.28)}
 .theme .shop{display:flex;align-items:center;gap:6px}
 .theme .shop b{color:#ffd76a}
-.stone{width:18px;height:18px;object-fit:contain}
+.stone{width:16px;height:16px;object-fit:contain;vertical-align:-3px}
+.b b{color:#ffd76a;margin-left:2px}
+.tb.price{display:inline-flex;align-items:center;gap:4px;color:#ffd76a;background:rgba(255,215,106,.10);border-color:rgba(255,215,106,.28)}
 .foot{margin-top:18px;display:flex;font-size:12px;color:#4f6b67}
 .foot .r{margin-left:auto}
 </style></head><body>
@@ -46,7 +48,7 @@ body{background:#05080c;font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;
     {% if icon %}<img class="pic" src="{{ icon }}">{% endif %}
     <div>
       <div class="t1">{{ name }}</div>
-      <div class="badges">{% for b in badges %}<span class="b {{ b.c }}">{{ b.k }}</span>{% endfor %}</div>
+      <div class="badges">{% for b in badges %}<span class="b {{ b.c }}">{% if b.price %}<img class="stone" src="{{ stone_icon }}"><b>{{ b.price }}</b>{% else %}{{ b.k }}{% endif %}</span>{% endfor %}</div>
     </div>
   </div>
 
@@ -55,7 +57,7 @@ body{background:#05080c;font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;
   <div class="sec">各集成战略效果</div>
   {% for t in themes %}
   <div class="theme">
-    <div class="th">{{ t.theme }}{% if t.badge %}<span class="tb">{{ t.badge }}</span>{% endif %}</div>
+    <div class="th">{{ t.theme }}{% if t.badge %}<span class="tb">{{ t.badge }}</span>{% endif %}{% if t.price %}<span class="tb price"><img class="stone" src="{{ stone_icon }}">{{ t.price }}</span>{% endif %}</div>
     {% if t.effect %}<div class="row"><span class="k">效果</span><span>{{ t.effect }}</span></div>{% endif %}
     {% if t.unlock %}<div class="row"><span class="k">解锁方式</span><span>{{ t.unlock }}</span></div>{% endif %}
     {% if t.note %}<div class="row"><span class="k">备注</span><span>{{ t.note }}</span></div>{% endif %}
