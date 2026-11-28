@@ -30,7 +30,7 @@ def _name_of(char_id: str) -> str:
     return ((_table().get(char_id) or {}).get("name")) or char_id
 
 
-async def draw_gacha_image(char_get: list[tuple[str, int]]) -> bytes | str:
+async def draw_gacha_image(char_get: list[tuple[str, int]], uid: str = "", server: str = "官服") -> bytes | str:
     if len(char_get) != 10:
         return "十连数据异常"
 
@@ -50,6 +50,8 @@ async def draw_gacha_image(char_get: list[tuple[str, int]]) -> bytes | str:
         "chars": chars,
         "max_star": max_star,
         "six": sum(1 for c in chars if c["star"] >= 6),
+        "uid": uid,
+        "server": server,
         "generated": datetime.now(TZ_CST).strftime("%Y-%m-%d %H:%M"),
     }
     img = await render_html(TEMPLATE_DIR, "gacha_ten.html", ctx)

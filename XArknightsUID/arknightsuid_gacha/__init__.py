@@ -30,5 +30,5 @@ async def send_gacha_info(bot: Bot, ev: Event):
         await bot.logger.exception(f"[ark十连] 抽卡异常: {e}")
         return await bot.send("抽卡失败了，请稍后再试")
 
-    im = await draw_gacha_image(char_get)
+    im = await draw_gacha_image(char_get, uid=uid)
     await bot.send(im)

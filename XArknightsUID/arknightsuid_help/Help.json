@@ -325,7 +325,7 @@
     "data": [
       {
         "name": "日服抽卡",
-        "desc": "输入 YSSID 与 YSSID.sig 拉取日服抽卡记录",
+        "desc": "拉取日服抽卡记录（别名：日服抽卡记录）",
         "eg": "日服抽卡 <YSSID> <YSSID.sig>",
         "need_ck": false,
         "need_sk": false,
@@ -356,6 +356,35 @@
         "name": "强制推送体力提醒",
         "desc": "强制推送一次体力提醒",
         "eg": "强制推送体力提醒",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": true
+      }
+    ]
+  },
+  "B站": {
+    "desc": "官方动态推送与登录",
+    "data": [
+      {
+        "name": "动态",
+        "desc": "查看 B 站官方最新动态（测试用）",
+        "eg": "动态",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "B站登录",
+        "desc": "扫码登录 B 站，降低动态风控（仅管理员）",
+        "eg": "B站登录",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": true
+      },
+      {
+        "name": "B站退出登录",
+        "desc": "退出 B 站登录态（仅管理员）",
+        "eg": "B站退出登录",
         "need_ck": false,
         "need_sk": false,
         "need_admin": true
