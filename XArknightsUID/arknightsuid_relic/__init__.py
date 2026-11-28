@@ -143,6 +143,27 @@ def _clean(text: str) -> str:
     return text.strip()
 
 
+async def _prts_relic_names() -> list[str]:
+    """从 PRTS「Category:收藏品」实时取全部藏品名（不缓存）"""
+    names: list[str] = []
+    cont: dict = {}
+    try:
+        while len(names) < 2000:
+            params = {"action": "query", "list": "categorymembers",
+                      "cmtitle": "Category:收藏品", "cmlimit": 500, **cont}
+            d = await _prts_get(params)
+            for m in (d.get("query") or {}).get("categorymembers") or []:
+                t = m.get("title") or ""
+                if t:
+                    names.append(t)
+            cont = d.get("continue") or {}
+            if not cont:
+                break
+    except Exception:
+        pass
+    return list(dict.fromkeys(names))
+
+
 async def _fetch_prts_detail(name: str) -> dict | None:
     """实时解析 PRTS 藏品页（不缓存文字）"""
     import re
@@ -271,7 +292,14 @@ async def _fetch_prts_detail(name: str) -> dict | None:
         elif not t["price"] and "行商" not in t["badge"]:
             t["badge"] = (t["badge"] + " · 不在诡意行商出售").strip(" ·")
 
-    return {"title": title, "desc": desc, "themes": themes}
+    icon = ""
+    for im in soup.find_all("img"):
+        src = im.get("src") or ""
+        if "roguelike_topic_itempic" in src:
+            icon = ("https:" + src) if src.startswith("//") else src
+            break
+
+    return {"title": title, "desc": desc, "themes": themes, "icon": icon}
 
 
 async def build_relic(name: str):
@@ -302,8 +330,8 @@ async def build_relic(name: str):
         return f"没有找到藏品「{name}」"
 
     rel_name = (detail or {}).get("title") or (local or {}).get("name") or name
-    icon = ""
-    if local and local.get("iconId"):
+    icon = (detail or {}).get("icon") or ""
+    if not icon and local and local.get("iconId"):
         icon = f"https://torappu.prts.wiki/assets/roguelike_topic_itempic/{local['iconId']}.png"
 
     themes = []
@@ -344,7 +372,9 @@ async def send_relic(bot: Bot, ev: Event):
     name = (ev.text or "").strip()
     if not name:
         return await bot.send("用法：ark藏品 <名称>，例如 ark藏品 老近卫军")
-    _names = [r["name"] for r in _all_relics()]
+    _names = await _prts_relic_names()
+    if not _names:
+        _names = [r["name"] for r in _all_relics()]
     _res = await match(ev, name, "relic", _names, "选择藏品")
     if _res is None:
         return

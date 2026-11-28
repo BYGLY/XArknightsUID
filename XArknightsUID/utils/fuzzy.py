@@ -92,12 +92,16 @@ async def match(ev, raw: str, kind: str, all_names: list[str], title: str = "请
     if picked:
         return picked
 
-    if raw in all_names:
+    names_unique = list(dict.fromkeys(all_names))
+    if raw in names_unique:
         return raw
 
-    cands = [n for n in all_names if raw in n]
+    # 前缀命中优先，避免「果」匹配到「球球果汁」之类
+    cands = [n for n in names_unique if n.startswith(raw)]
     if not cands:
-        cands = [n for n in all_names if n.startswith(raw[:2])] if len(raw) >= 2 else []
+        cands = [n for n in names_unique if raw in n]
+    if not cands and len(raw) >= 2:
+        cands = [n for n in names_unique if n.startswith(raw[:2])]
     if not cands:
         return raw  # 交给命令自己报「没找到」
     if len(cands) == 1:
