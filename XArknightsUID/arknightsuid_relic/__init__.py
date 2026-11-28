@@ -65,6 +65,8 @@ def _all_relics() -> list[dict]:
                 "value": int(item.get("value") or 0),
                 "canSacrifice": bool(item.get("canSacrifice")),
                 "unlock": item.get("unlockCondDesc"),
+                "iconId": item.get("iconId") or "",
+                "sortId": item.get("sortId") or 0,
             })
     return out
 
@@ -89,26 +91,37 @@ async def build_relic(name: str):
     if not cands:
         return f"没有找到藏品「{name}」"
 
-    # 同名藏品可能出现在多个主题里（效果相同），按名称去重后再判断歧义
-    uniq: dict[str, dict] = {}
+    uniq: dict[str, list] = {}
     for item in cands:
-        uniq.setdefault(item["name"], item)
+        uniq.setdefault(item["name"], []).append(item)
     if len(uniq) > 1:
         lines = [f"匹配到 {len(uniq)} 个藏品，请发送更精确的名称："]
         for nm in list(uniq)[:10]:
             lines.append(f"· {nm}")
         return "\n".join(lines)
 
-    r = next(iter(uniq.values()))
+    rel_name = next(iter(uniq))
+    group = sorted(uniq[rel_name], key=lambda r: -int(r.get("sortId") or 0))
+    first = group[0]
+    icon = ""
+    if first.get("iconId"):
+        icon = f"https://torappu.prts.wiki/assets/roguelike_topic_itempic/{first['iconId']}.png"
+
     ctx = {
-        "name": r["name"],
-        "theme": r["theme"],
-        "desc": r["description"] or "",
-        "usage": r["usage"] or "",
-        "obtain": r["obtain"] or "",
-        "unlock": r["unlock"] or "",
-        "badges": _badges(r),
-        "value": r["value"],
+        "name": rel_name,
+        "icon": icon,
+        "desc": first.get("description") or "",
+        "badges": _badges(first),
+        "themes": [
+            {
+                "theme": g["theme"],
+                "usage": g.get("usage") or "",
+                "obtain": g.get("obtain") or "",
+                "unlock": g.get("unlock") or "",
+                "value": g.get("value") or 0,
+            }
+            for g in group
+        ],
         "generated": time.strftime("%Y-%m-%d %H:%M"),
     }
     return await render_html(TEMPLATE_DIR, "relic_card.html", ctx)

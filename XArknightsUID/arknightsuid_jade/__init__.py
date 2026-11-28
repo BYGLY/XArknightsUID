@@ -146,8 +146,6 @@ async def build_card(target: int, trade_rates: list[float], factory_rates: list[
 
     ctx = {
         "target": f"{target:,}",
-        "uid": _META["uid"],
-        "server": _META["server"],
         "actual_jade": f"{actual_jade:,}",
         "orders": orders,
         "shards": shards,
@@ -254,7 +252,6 @@ async def _reverse(bot: Bot, hours: float, rest: str):
 
 @sv_jade.on_command(("搓玉",))
 async def calc_jade(bot: Bot, ev: Event):
-    await _refresh_meta(ev)
     text = (ev.text or "").strip()
     if not text:
         return await bot.send(HELP)

@@ -151,6 +151,9 @@ async def capture_sections(name: str, limit: int = MAX_SECTIONS, only: str = "")
                     info = await page.evaluate(_JS_SKILLS, pos["id"]) or {}
                     starts = [y for y in (info.get("starts") or []) if y]
                     sec_end = info.get("end") or (top + height)
+                    if not starts:
+                        # 该干员没有技能（如 1 星），整段跳过，避免多截
+                        continue
                     if len(starts) >= 1:
                         # 技能数量以页面实际出现为准（2 技能的干员不再切 3 张）
                         bounds = starts + [sec_end]
@@ -165,7 +168,7 @@ async def capture_sections(name: str, limit: int = MAX_SECTIONS, only: str = "")
                             shots.append((f"技能{i + 1}", img))
                         continue
                     part = height
-                    for i in range(1):
+                    for i in range(0):
                         img = await page.screenshot(
                             clip={"x": 0, "y": top + i * part, "width": 1000, "height": max(120, part - 40)},
                             full_page=True, type="jpeg", quality=92,
