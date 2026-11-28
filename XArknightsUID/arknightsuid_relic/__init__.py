@@ -173,13 +173,17 @@ async def _prts_relic_names() -> list[str]:
 
 
 def _colorize(text: str) -> str:
-    """HTML 转义后给关键词上色：目标生命上限 浅蓝，希望 橙色"""
+    """HTML 转义后给关键词上色：目标生命上限=蓝，目标生命=浅蓝，希望=橙"""
     import html as _html
 
     t = _html.escape(text or "")
-    t = t.replace("目标生命上限", '<b class="kw-life">目标生命上限</b>')
-    t = t.replace("生命上限", '<b class="kw-life">生命上限</b>') if "kw-life" not in t else t
-    t = t.replace("希望", '<b class="kw-hope">希望</b>')
+    # 先占位，避免「目标生命上限」被「目标生命」二次替换破坏标签
+    t = t.replace("目标生命上限", "\x00HPMAX\x00")
+    t = t.replace("目标生命", "\x00HP\x00")
+    t = t.replace("希望", "\x00HOPE\x00")
+    t = t.replace("\x00HPMAX\x00", '<b class="kw-hp-max">目标生命上限</b>')
+    t = t.replace("\x00HP\x00", '<b class="kw-hp">目标生命</b>')
+    t = t.replace("\x00HOPE\x00", '<b class="kw-hope">希望</b>')
     return t
 
 
