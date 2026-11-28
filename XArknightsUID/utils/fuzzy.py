@@ -82,7 +82,7 @@ def has_pending(ev, kind: str) -> bool:
     return True
 
 
-async def match(ev, raw: str, kind: str, all_names: list[str], title: str = "请选择") -> str | None:
+async def match(ev, raw: str, kind: str, all_names: list[str], title: str = "请选择", icons: dict | None = None) -> str | None:
     """精确命中返回原名；唯一模糊命中返回补全名；多个或需要选择时返回 None 并已发送列表"""
     raw = (raw or "").strip()
     if not raw:
@@ -109,10 +109,12 @@ async def match(ev, raw: str, kind: str, all_names: list[str], title: str = "请
     if len(cands) > 10:
         cands = cands[:10]
     remember(ev, kind, cands)
+    icons = icons or {}
     img = await render_html(TEMPLATE_DIR, "choices.html", {
         "title": title,
         "keyword": raw,
         "items": cands,
+        "icons": icons,
         "ttl": TTL,
     })
     return img  # type: ignore[return-value]
@@ -120,7 +122,7 @@ async def match(ev, raw: str, kind: str, all_names: list[str], title: str = "请
 
 async def send_choices(bot, img, raw: str):
     await bot.send([
-        MessageSegment.text(f"「{raw}」匹配到多个结果，请发送序号选择（{TTL} 秒内）："),
+        MessageSegment.text(f"「{raw}」匹配到多个结果，请回复「ark选择 序号」选择（{TTL} 秒内）"),
         MessageSegment.image(img),
     ])
 

@@ -381,7 +381,11 @@ async def send_relic(bot: Bot, ev: Event):
     if not _names:
         _names = [r["name"] for r in _all_relics()]
     raw_name = name
-    _res = await match(ev, name, "relic", _names, "选择藏品")
+    _icons = {
+        r["name"]: f"https://torappu.prts.wiki/assets/roguelike_topic_itempic/{r['iconId']}.png"
+        for r in _all_relics() if r.get("iconId")
+    }
+    _res = await match(ev, name, "relic", _names, "选择藏品", _icons)
     if _res is None:
         return
     if isinstance(_res, (bytes, bytearray)):

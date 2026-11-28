@@ -8,8 +8,6 @@ from ..utils.fuzzy import pick_index
 
 sv_ark_pick = SV("ark选择", priority=1)
 
-_NUMS = tuple(str(i) for i in range(1, 11))
-
 TARGETS = {
     "wikishot": ("..arknightsuid_wikishot", "send_wiki_shots"),
     "artwork": ("..arknightsuid_artwork", "send_artwork"),
@@ -18,9 +16,9 @@ TARGETS = {
 }
 
 
-@sv_ark_pick.on_fullmatch(_NUMS)
+@sv_ark_pick.on_command(("选择", "选"))
 async def ark_pick(bot: Bot, ev: Event):
-    got = pick_index(ev, ev.text)
+    got = pick_index(ev, (ev.text or "").strip())
     if not got:
         return await bot.send("没有待选择的列表，或已超过 30 秒。请重新发送命令。")
     name, kind = got
