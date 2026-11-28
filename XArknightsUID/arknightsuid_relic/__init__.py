@@ -219,6 +219,9 @@ async def _fetch_prts_detail(name: str) -> dict | None:
     if "error" in d:
         return None
     soup = BeautifulSoup(d["parse"]["text"], "lxml")
+    # 去掉隐藏的 tooltip（display:none），它们会让备注混入大段术语说明
+    for el in soup.find_all(attrs={"style": re.compile(r"display\s*:\s*none")}):
+        el.decompose()
 
     def txt(cell) -> str:
         return " ".join(cell.get_text(" ").split())
