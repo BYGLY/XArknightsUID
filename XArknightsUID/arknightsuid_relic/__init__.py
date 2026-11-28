@@ -106,6 +106,26 @@ async def _prts_get(params: dict) -> dict:
         return r.json()
 
 
+async def _fetch_theme_order() -> list[str]:
+    """从 PRTS「集成战略」总览页实时取肉鸽列表（不缓存）"""
+    try:
+        from bs4 import BeautifulSoup
+
+        d = await _prts_get({"action": "parse", "page": "集成战略", "prop": "text"})
+        soup = BeautifulSoup(d["parse"]["text"], "lxml")
+        found: list[str] = []
+        for a in soup.find_all("a", href=True):
+            t = " ".join(a.get_text(" ").split())
+            if t in THEMES and t not in found:
+                found.append(t)
+        for t in THEMES:
+            if t not in found:
+                found.append(t)
+        return found
+    except Exception:
+        return list(THEMES)
+
+
 async def _prts_title(name: str) -> str:
     d = await _prts_get({"action": "query", "list": "allpages", "apprefix": name, "aplimit": 20})
     pages = [p["title"] for p in (d.get("query") or {}).get("allpages") or []]
@@ -195,6 +215,20 @@ async def _fetch_prts_detail(name: str) -> dict | None:
             elif key.startswith("备注"):
                 if idx + 1 < len(cells):
                     cur["note"] = txt(cells[idx + 1])
+
+    # 清理公式噪声：显示算法块不是藏品效果，取下一行的真实效果
+    for t in themes:
+        if "藏品符文" in t["effect"]:
+            m = re.search(r"([^，；。]{4,40}?(?:\+\d+%|\-\d+%|\d+%))", t["effect"])
+            t["effect"] = m.group(1) if m else ""
+
+    # 按 PRTS 肉鸽列表顺序排序
+    try:
+        order = await _fetch_theme_order()
+        rank = {n: i for i, n in enumerate(order)}
+        themes.sort(key=lambda x: rank.get(x["theme"], 99))
+    except Exception:
+        pass
 
     # 角标含义补全：行商售价存在 → 行商有售
     for t in themes:
