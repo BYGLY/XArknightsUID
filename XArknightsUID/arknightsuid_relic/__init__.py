@@ -290,7 +290,7 @@ async def _fetch_prts_detail(name: str) -> dict | None:
         if head == "描述" or any(txt(c) == "描述" for c in cells):
             nxt = rows[i + 1].find_all(["th", "td"]) if i + 1 < len(rows) else []
             if nxt:
-                desc = txt(nxt[0])
+                desc = " ".join(nxt[0].get_text("").split())
             i += 2
             continue
 
@@ -340,11 +340,12 @@ async def _fetch_prts_detail(name: str) -> dict | None:
                 continue
             value = ""
             if idx + 1 < len(cells) and cells[idx + 1].name == "td":
-                value = txt(cells[idx + 1])
+                value = cells[idx + 1].get_text("")
             if not value and i + 1 < len(rows):
                 nxt = rows[i + 1].find_all(["th", "td"])
                 if nxt and nxt[0].name == "td":
-                    value = txt(nxt[0])
+                    value = nxt[0].get_text("")
+            value = " ".join(value.split())
             value = re.sub(r"R\(%\)", "", value)
             # 只在语义边界换行，避免被行内标签切碎
             value = re.sub(r"\s*(?=难度\s*\d)", "\n", value)
