@@ -1,0 +1,402 @@
+{
+  "账号": {
+    "desc": "登录与UID绑定管理",
+    "data": [
+      {
+        "name": "登录",
+        "desc": "手机号登录（手机号 + 验证码）",
+        "eg": "登录",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "扫码登录",
+        "desc": "扫码登录（扫码授权）",
+        "eg": "扫码登录",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "查看",
+        "desc": "查看当前森空岛账号绑定的全部明日方舟UID与游戏名（第1个为当前）",
+        "eg": "查看",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "退出登录",
+        "desc": "退出登录并删除全部登录信息",
+        "eg": "退出登录",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "绑定uid",
+        "desc": "绑定你的明日方舟UID",
+        "eg": "绑定uid 123456",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "删除uid",
+        "desc": "删除你的明日方舟UID",
+        "eg": "删除uid 123456",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "切换uid",
+        "desc": "切换到指定明日方舟UID（发送 ark切换uid <UID>）",
+        "eg": "切换uid 123456",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "日服登录",
+        "desc": "邮箱验证码登录日服（Yostar JP），自动保存token并可查看日服数据",
+        "eg": "日服登录 example@mail.com",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "日服退出",
+        "desc": "解除日服绑定",
+        "eg": "日服退出",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      }
+    ]
+  },
+  "查询服务": {
+    "desc": "查询一些基本信息",
+    "data": [
+      {
+        "name": "uid",
+        "desc": "角色信息一览,后可跟UID(WIP)",
+        "eg": "uid 100740568",
+        "need_ck": true,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "mr",
+        "desc": "查询自己的体力派遣",
+        "eg": "每日",
+        "need_ck": true,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "练度",
+        "desc": "干员收集/精英化/职业分布/时装与最练度干员",
+        "eg": "练度",
+        "need_ck": false,
+        "need_sk": true,
+        "need_admin": false
+      },
+      {
+        "name": "卡片",
+        "desc": "明日方舟综合信息卡片",
+        "eg": "卡片",
+        "need_ck": true,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "我的",
+        "desc": "当前账号指定干员的练度详情（技能/模组/信赖）",
+        "eg": "我的 能天使",
+        "need_ck": false,
+        "need_sk": true,
+        "need_admin": false
+      },
+      {
+        "name": "立绘",
+        "desc": "下载干员全部立绘（精英0/精英2/皮肤），原图发送",
+        "eg": "立绘 能天使",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "图鉴",
+        "desc": "按分区截图 PRTS 干员页；可指定分区只截那一张",
+        "eg": "图鉴 能天使 / 图鉴 能天使 特性",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "档案",
+        "desc": "以合并转发形式发送干员档案（含剧透，点开才看）",
+        "eg": "档案 能天使",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "搓玉",
+        "desc": "搓玉材料与用时计算（渲染图），支持时间反推",
+        "eg": "搓玉 2000 贸易1 30 制造1 25 / 搓玉 5天 贸易1 100 制造1 60",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "挖矿",
+        "desc": "龙门币产量计算（贸易站贵金属订单），支持 α/β 概率与时间反推",
+        "eg": "挖矿 100000 贸易1 100 制造1 60 / 挖矿 5天 贸易1 100 制造1 60",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "卫戍",
+        "desc": "查询森空岛「卫戍协议」战绩（规程等级、胜率、最近对局）",
+        "eg": "卫戍",
+        "need_ck": false,
+        "need_sk": true,
+        "need_admin": false
+      },
+      {
+        "name": "藏品",
+        "desc": "查询集成战略收藏品（描述/效果/获取/行商售价/角标）",
+        "eg": "藏品 老近卫军之锋",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "加工品",
+        "desc": "查询引擎配件（加工品/自然物/概念体）：图标、售价、效果",
+        "eg": "加工品 报废轮子",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      }
+    ]
+  },
+  "签到服务": {
+    "desc": "森空岛每日签到",
+    "data": [
+      {
+        "name": "签到",
+        "desc": "手动签到一次",
+        "eg": "签到",
+        "need_ck": true,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "开启自动签到",
+        "desc": "开启每日定时自动签到（结果私聊推送）",
+        "eg": "开启自动签到",
+        "need_ck": true,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "关闭自动签到",
+        "desc": "关闭每日定时自动签到",
+        "eg": "关闭自动签到",
+        "need_ck": true,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "全部签到",
+        "desc": "立即为所有启用签到的用户执行签到",
+        "eg": "全部签到",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": true
+      },
+      {
+        "name": "订阅签到结果",
+        "desc": "订阅每日自动签到结果推送",
+        "eg": "订阅签到结果",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "取消订阅签到结果",
+        "desc": "取消订阅签到结果推送",
+        "eg": "取消订阅签到结果",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      }
+    ]
+  },
+  "检票服务": {
+    "desc": "森空岛登岛检票（版区每日任务）",
+    "data": [
+      {
+        "name": "检票",
+        "desc": "手动检票一次（登岛检票，版区经验+5）",
+        "eg": "检票",
+        "need_ck": true,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "开启自动检票",
+        "desc": "开启每日定时自动检票（结果私聊推送）",
+        "eg": "开启自动检票",
+        "need_ck": true,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "关闭自动检票",
+        "desc": "关闭每日定时自动检票",
+        "eg": "关闭自动检票",
+        "need_ck": true,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "全部检票",
+        "desc": "立即为所有启用检票的用户执行检票",
+        "eg": "全部检票",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": true
+      },
+      {
+        "name": "订阅检票结果",
+        "desc": "订阅每日自动检票结果推送",
+        "eg": "订阅检票结果",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "取消订阅检票结果",
+        "desc": "取消订阅检票结果推送",
+        "eg": "取消订阅检票结果",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      }
+    ]
+  },
+  "监控服务": {
+    "desc": "一些监控相关的服务",
+    "data": [
+      {
+        "name": "公告",
+        "desc": "获取某个cid的明日方舟公告",
+        "eg": "公告 1007",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "强制刷新全部公告",
+        "desc": "重新获取全部公告",
+        "eg": "强制刷新全部公告",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "订阅公告",
+        "desc": "订阅明日方舟公告更新",
+        "eg": "订阅公告",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": true
+      },
+      {
+        "name": "取消订阅公告",
+        "desc": "取消订阅明日方舟公告更新",
+        "eg": "取消订阅公告/取消公告/退订公告",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": true
+      }
+    ]
+  },
+  "抽卡服务": {
+    "desc": "抽卡记录与模拟",
+    "data": [
+      {
+        "name": "日服抽卡",
+        "desc": "拉取日服抽卡记录（别名：日服抽卡记录）",
+        "eg": "日服抽卡 <YSSID> <YSSID.sig>",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "日服抽卡帮助",
+        "desc": "日服抽卡用法与 Cookie 获取方式",
+        "eg": "日服抽卡帮助",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "十连",
+        "desc": "抽卡模拟（不出货不负责）",
+        "eg": "十连",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      }
+    ]
+  },
+  "管理员服务": {
+    "desc": "一些仅供管理员调用的服务",
+    "data": [
+      {
+        "name": "强制推送体力提醒",
+        "desc": "强制推送一次体力提醒",
+        "eg": "强制推送体力提醒",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": true
+      }
+    ]
+  },
+  "B站": {
+    "desc": "官方动态推送与登录",
+    "data": [
+      {
+        "name": "动态",
+        "desc": "查看 B 站官方最新动态（测试用）",
+        "eg": "动态",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
+      },
+      {
+        "name": "B站登录",
+        "desc": "扫码登录 B 站，降低动态风控（仅管理员）",
+        "eg": "B站登录",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": true
+      },
+      {
+        "name": "B站退出登录",
+        "desc": "退出 B 站登录态（仅管理员）",
+        "eg": "B站退出登录",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": true
+      }
+    ]
+  }
+}

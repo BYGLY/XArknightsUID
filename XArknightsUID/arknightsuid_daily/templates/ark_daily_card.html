@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arknights Daily</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Source+Han+Sans+CN:wght@400;500;700;800&display=swap');
+
+    :root {
+        --c-bg: #0d1017;
+        --c-accent: #4d9cff;
+        --c-text: #ffffff;
+        --c-subtext: #8b93a3;
+        --c-panel: rgba(18, 22, 30, 0.95);
+        --c-border: rgba(255, 255, 255, 0.16);
+    }
+
+    * {
+        box-sizing: border-box;
+    }
+
+    html, body {
+        margin: 0;
+        padding: 0;
+        width: 1150px;
+        height: 850px;
+        overflow: hidden;
+        background-color: var(--c-bg);
+        font-family: 'Source Han Sans CN', 'Noto Sans SC', sans-serif;
+        color: var(--c-text);
+    }
+
+    .container {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .bg-layer {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        z-index: 0;
+        background:
+            radial-gradient(circle at 78% 18%, rgba(77, 156, 255, 0.20) 0%, transparent 42%),
+            radial-gradient(circle at 12% 82%, rgba(255, 203, 59, 0.08) 0%, transparent 38%),
+            linear-gradient(160deg, #131722 0%, #0d1017 55%, #0a0c11 100%);
+    }
+
+    .grid-deco {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background-image:
+            linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px);
+        background-size: 44px 44px;
+        z-index: 1;
+        pointer-events: none;
+    }
+
+    .overlay-gradient {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 70% 40%, transparent 0%, rgba(13,16,23,0.35) 55%, rgba(13,16,23,0.92) 100%);
+        z-index: 1;
+    }
+
+    .logo {
+        position: absolute;
+        top: 20px;
+        left: 42px;
+        width: 160px;
+        height: auto;
+        z-index: 20;
+    }
+
+    .ui-layer {
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        z-index: 10;
+        padding: 18px 45px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+
+    .mid-cols {
+        display: flex;
+        gap: 34px;
+        margin-top: 105px;
+    }
+
+    .col {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .header-group {
+        height: 150px;
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+    }
+
+    .header-left {
+        border-left: 8px solid var(--c-accent);
+        padding-left: 20px;
+        padding-top: 16px;
+    }
+
+    .header-right {
+        background: linear-gradient(135deg, rgba(28, 34, 44, 0.94) 0%, rgba(19, 24, 32, 0.86) 100%);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--c-border);
+        border-top: 3px solid var(--c-accent);
+        padding: 16px 14px 8px;
+        position: relative;
+    }
+
+    .header-right .h-title-row {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        margin-bottom: 8px;
+    }
+
+    .header-right .h-title {
+        font-family: 'Oswald', sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+        color: white;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        line-height: 1;
+    }
+
+    .header-right .h-subtitle {
+        font-size: 11px;
+        color: var(--c-accent);
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        line-height: 1;
+    }
+
+    .base-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 6px;
+    }
+
+    .base-item {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(0,0,0,0.4);
+        border: 1px solid rgba(255,255,255,0.1);
+        padding: 4px 7px;
+        min-height: 34px;
+    }
+
+    .base-icon {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        object-fit: contain;
+        flex: none;
+        background: rgba(0,0,0,0.5);
+    }
+
+    .base-emoji {
+        width: 20px;
+        height: 20px;
+        line-height: 20px;
+        text-align: center;
+        font-size: 17px;
+        flex: none;
+    }
+
+    .base-meta {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        line-height: 1.1;
+        min-width: 0;
+    }
+
+    .base-label {
+        font-size: 10px;
+        color: #9aa3b3;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .base-val {
+        font-family: 'Oswald', sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        color: white;
+        white-space: nowrap;
+    }
+
+    .header-title {
+        font-family: 'Oswald', sans-serif;
+        font-size: 52px;
+        font-weight: 700;
+        color: white;
+        line-height: 0.9;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .header-subtitle {
+        font-size: 15px;
+        color: var(--c-accent);
+        margin-top: 6px;
+        letter-spacing: 3px;
+        font-weight: 700;
+        text-transform: uppercase;
+    }
+
+    .header-note {
+        margin-top: 10px;
+        font-size: 12px;
+        color: #6f7888;
+        font-weight: 500;
+        letter-spacing: 0.5px;
+        background: rgba(255,255,255,0.05);
+        border-left: 3px solid rgba(255,255,255,0.22);
+        padding: 3px 8px;
+        width: fit-content;
+        backdrop-filter: blur(5px);
+    }
+
+    .time-badge {
+        display: inline-flex;
+        align-items: center;
+        width: fit-content;
+        background: rgba(255,255,255,0.08);
+        padding: 5px 14px;
+        margin-top: 10px;
+        font-family: 'JetBrains Mono', 'Source Han Sans CN', monospace;
+        font-size: 13px;
+        color: #ddd;
+        border: 1px solid rgba(255,255,255,0.1);
+        backdrop-filter: blur(5px);
+    }
+
+    .time-badge.urgent {
+        border-color: #ff4d4f;
+        color: #ff4d4f;
+        background: rgba(255, 77, 79, 0.14);
+    }
+
+    .time-badge span {
+        color: #777;
+        margin-right: 8px;
+        font-weight: bold;
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, rgba(28, 34, 44, 0.94) 0%, rgba(19, 24, 32, 0.86) 100%);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--c-border);
+        padding: 10px 22px;
+        position: relative;
+        clip-path: polygon(0 0, 100% 0, 100% 82%, 96.5% 100%, 0 100%);
+        flex: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .card-h100 {
+        height: 100px;
+    }
+
+    .card-h80 {
+        height: 80px;
+    }
+
+    .stat-card::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        right: 0;
+        width: 18px;
+        height: 18px;
+        background: linear-gradient(135deg, transparent 50%, var(--c-accent) 50%);
+        opacity: 0.75;
+    }
+
+    .stat-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+    }
+
+    .stat-info {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .stat-icon-box {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0,0,0,0.4);
+        border: 1px solid rgba(255,255,255,0.14);
+        flex: none;
+    }
+
+    .stat-icon-img {
+        width: 42px;
+        height: 42px;
+        object-fit: contain;
+    }
+
+    .stat-labels {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        line-height: 1.1;
+    }
+
+    .stat-name-cn {
+        font-size: 26px;
+        font-weight: 800;
+        color: #fff;
+        text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+
+    .stat-name-en {
+        font-family: 'Oswald', monospace;
+        font-size: 12px;
+        color: #7d8596;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        margin-top: 2px;
+    }
+
+    .stat-val-group {
+        text-align: right;
+        display: flex;
+        align-items: baseline;
+        gap: 4px;
+    }
+
+    .stat-cur {
+        font-family: 'Oswald', sans-serif;
+        font-size: 44px;
+        font-weight: 700;
+        color: var(--c-text);
+        line-height: 1;
+    }
+
+    .stat-total {
+        font-family: 'Oswald', sans-serif;
+        font-size: 18px;
+        color: #66707f;
+        font-weight: 600;
+    }
+
+    .stat-subnote {
+        text-align: right;
+        font-size: 12px;
+        color: #8b93a3;
+        font-family: 'JetBrains Mono', 'Source Han Sans CN', monospace;
+        margin-top: 4px;
+        letter-spacing: 0.3px;
+    }
+
+    .stat-subnote.subnote-urgent {
+        color: #ff4d4f;
+    }
+
+    .stat-icon-emoji {
+        font-size: 34px;
+        line-height: 1;
+    }
+
+    .res-grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin-top: 12px;
+    }
+
+    .res-item {
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 8px;
+        padding: 10px 8px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .res-label {
+        font-size: 12px;
+        color: #8b93a3;
+        letter-spacing: 0.5px;
+    }
+
+    .res-val {
+        font-family: 'JetBrains Mono', 'Source Han Sans CN', monospace;
+        font-size: 18px;
+        font-weight: 600;
+        color: #ffd76a;
+    }
+
+    .progress-track {
+        width: 100%;
+        height: 6px;
+        background: rgba(255,255,255,0.09);
+        position: relative;
+    }
+
+    .progress-fill {
+        height: 100%;
+        position: relative;
+        box-shadow: 0 0 10px currentColor;
+    }
+
+    .progress-fill::after {
+        content: "";
+        position: absolute;
+        right: 0; top: 0; bottom: 0;
+        width: 2px;
+        background: #fff;
+        opacity: 0.85;
+    }
+
+    /* 保全派驻 增补仪/增补条 双行 */
+    .tower-rewards {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-top: 2px;
+    }
+
+    .tower-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .tower-ico {
+        width: 18px;
+        height: 18px;
+        object-fit: contain;
+        flex: none;
+    }
+
+    .tower-label {
+        font-size: 12px;
+        color: #b9c1d0;
+        font-weight: 700;
+        width: 72px;
+        flex: none;
+    }
+
+    .tower-mini-track {
+        flex: 1;
+        height: 5px;
+        background: rgba(255,255,255,0.09);
+        position: relative;
+    }
+
+    .tower-mini-fill {
+        height: 100%;
+        position: relative;
+        box-shadow: 0 0 8px currentColor;
+    }
+
+    .tower-count {
+        font-family: 'Oswald', sans-serif;
+        font-size: 15px;
+        color: #dfe5ef;
+        font-weight: 600;
+        width: 56px;
+        text-align: right;
+        flex: none;
+    }
+
+    .tower-term {
+        text-align: right;
+        font-size: 11px;
+        color: #8b93a3;
+        font-family: 'JetBrains Mono', 'Source Han Sans CN', monospace;
+        margin-top: 2px;
+    }
+
+    .hud-footer {
+        width: 100%;
+        height: 94px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .user-card {
+        width: 100%;
+        height: 68px;
+        background: rgba(255,255,255,0.05);
+        border-left: 6px solid var(--c-accent);
+        border-right: 6px solid var(--c-accent);
+        backdrop-filter: blur(15px);
+        display: flex;
+        align-items: center;
+        padding: 0 26px;
+        gap: 16px;
+        clip-path: polygon(0 0, 100% 0, 99.4% 100%, 0 100%);
+    }
+
+    .footer-credit {
+        flex: none;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        font-family: 'Oswald', 'Source Han Sans CN', sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: rgba(255,255,255,0.38);
+        padding-right: 4px;
+    }
+
+    .avatar-hex {
+        width: 48px;
+        height: 48px;
+        background: #222;
+        border: 2px solid rgba(255,255,255,0.3);
+        clip-path: polygon(15% 0, 100% 0, 100% 85%, 85% 100%, 0 100%, 0 15%);
+        overflow: hidden;
+        flex: none;
+    }
+
+    .avatar-img {
+        width: 100%; height: 100%; object-fit: cover;
+    }
+
+    .user-info {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        min-width: 0;
+    }
+
+    .user-name {
+        font-size: 20px;
+        font-weight: 800;
+        color: white;
+        line-height: 1.1;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .user-uid {
+        font-family: 'JetBrains Mono', 'Source Han Sans CN', monospace;
+        font-size: 13px;
+        color: var(--c-accent);
+        letter-spacing: 0.8px;
+        font-weight: 600;
+    }
+
+    .user-level-box {
+        margin-left: auto;
+        text-align: right;
+        flex: none;
+        padding-right: 10px;
+    }
+
+    .user-level-val {
+        font-family: 'Oswald', sans-serif;
+        font-size: 32px;
+        font-weight: 700;
+        color: white;
+        line-height: 1;
+    }
+
+    .user-level-label {
+        font-size: 11px;
+        color: #8b93a3;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    .channel-badge {
+        flex: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        padding: 6px 14px;
+        border-radius: 4px;
+        background: rgba(77, 156, 255, 0.14);
+        border: 1px solid #4d9cff;
+        color: #9cc5ff;
+        text-transform: uppercase;
+    }
+
+    .channel-badge.b {
+        background: rgba(255, 77, 79, 0.14);
+        border-color: #ff4d4f;
+        color: #ff9aa0;
+    }
+</style>
+</head>
+<body>
+<div class="container">
+
+    <div class="bg-layer"></div>
+    <div class="grid-deco"></div>
+    <div class="overlay-gradient"></div>
+
+    {% if logo_url %}
+    <img src="{{ logo_url }}" class="logo">
+    {% endif %}
+
+    <div class="ui-layer">
+
+        <div class="mid-cols">
+
+            <!-- 左列：理智 / 公开招募 / 剿灭作战 -->
+            {% if show.stamina or show.recruit or show.campaign %}
+            <div class="col">
+                <div class="header-group header-left">
+                    <div class="header-title">Arknights Daily</div>
+                    <div class="header-subtitle">明日方舟 · 每日监控协议 // MONITORING</div>
+                    <div class="header-note">此卡片延迟极大，仅供参考</div>
+                </div>
+
+                {% if show.stamina %}
+                <div class="stat-card card-h100">
+                    <div class="stat-top">
+                        <div class="stat-info">
+                            <div class="stat-icon-box">
+                                {% if icons.sanity %}<img src="{{ icons.sanity }}" class="stat-icon-img">{% else %}⚡{% endif %}
+                            </div>
+                            <div class="stat-labels">
+                                <div class="stat-name-cn">理智</div>
+                                <div class="stat-name-en">SANITY // AP</div>
+                            </div>
+                        </div>
+                        <div class="stat-val-group">
+                            <span class="stat-cur">{{ stamina.cur }}</span>
+                            <span class="stat-total">/{{ stamina.total }}</span>
+                        </div>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: {{ stamina.percent }}%; background-color: {{ stamina.color }}; color: {{ stamina.color }};"></div>
+                    </div>
+                    <div class="stat-subnote {% if stamina.urgent %}subnote-urgent{% endif %}">恢复 北京时间 {{ stamina.recovery_text }}</div>
+                </div>
+                {% endif %}
+
+                {% if show.resource %}
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-info">
+                            <div class="stat-icon-box">
+                                <div class="stat-icon-emoji">💰</div>
+                            </div>
+                            <div class="stat-labels">
+                                <div class="stat-name-cn">物资</div>
+                                <div class="stat-name-en">RESOURCE // ITEMS</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="res-grid">
+                        <div class="res-item">
+                            <div class="res-label">龙门币</div>
+                            <div class="res-val">{{ resource.gold }}</div>
+                        </div>
+                        <div class="res-item">
+                            <div class="res-label">源石</div>
+                            <div class="res-val">{{ resource.synthetic }}</div>
+                        </div>
+                        <div class="res-item">
+                            <div class="res-label">合成玉</div>
+                            <div class="res-val">{{ resource.shard }}</div>
+                        </div>
+                        <div class="res-item">
+                            <div class="res-label">黄票</div>
+                            <div class="res-val">{{ resource.hgg }}</div>
+                        </div>
+                        <div class="res-item">
+                            <div class="res-label">绿票</div>
+                            <div class="res-val">{{ resource.lgg }}</div>
+                        </div>
+                        <div class="res-item">
+                            <div class="res-label">单抽卷</div>
+                            <div class="res-val">{{ resource.single }}</div>
+                        </div>
+                        <div class="res-item">
+                            <div class="res-label">十连卷</div>
+                            <div class="res-val">{{ resource.ten }}</div>
+                        </div>
+                        <div class="res-item">
+                            <div class="res-label">信用点</div>
+                            <div class="res-val">{{ resource.credit }}</div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if show.recruit %}
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-info">
+                            <div class="stat-icon-box">
+                                {% if icons.recruit %}<img src="{{ icons.recruit }}" class="stat-icon-img">{% else %}🔍{% endif %}
+                            </div>
+                            <div class="stat-labels">
+                                <div class="stat-name-cn">公开招募</div>
+                                <div class="stat-name-en">RECRUIT // x4</div>
+                            </div>
+                        </div>
+                        <div class="stat-val-group">
+                            <span class="stat-cur">{{ recruit.cur }}</span>
+                            <span class="stat-total">/{{ recruit.total }}</span>
+                        </div>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: {{ recruit.percent }}%; background-color: {{ recruit.color }}; color: {{ recruit.color }};"></div>
+                    </div>
+                    <div class="stat-subnote">{% if recruit.fastest %}最快完成 {{ recruit.fastest }}{% endif %}</div>
+                </div>
+                {% endif %}
+
+                {% if show.campaign %}
+                <div class="stat-card card-h80">
+                    <div class="stat-top">
+                        <div class="stat-info">
+                            <div class="stat-icon-box">
+                                {% if icons.campaign %}<img src="{{ icons.campaign }}" class="stat-icon-img">{% else %}⚔️{% endif %}
+                            </div>
+                            <div class="stat-labels">
+                                <div class="stat-name-cn">剿灭作战</div>
+                                <div class="stat-name-en">ANNIHILATION // CAMPAIGN</div>
+                            </div>
+                        </div>
+                        <div class="stat-val-group">
+                            <span class="stat-cur">{{ campaign.cur }}</span>
+                            <span class="stat-total">/{{ campaign.total }}</span>
+                        </div>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: {{ campaign.percent }}%; background-color: {{ campaign.color }}; color: {{ campaign.color }};"></div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            <!-- 右列：基建情报(右上角) + 每日任务 / 每周任务 / 保全派驻 -->
+            {% if show.base or show.daily or show.weekly or show.tower %}
+            <div class="col">
+                {% if show.base %}
+                <div class="header-group header-right">
+                    <div class="h-title-row">
+                        <div class="h-title">Base Info</div>
+                        <div class="h-subtitle">基建情报 // 设施监控</div>
+                    </div>
+                    <div class="base-grid">
+                        <div class="base-item">
+                            {% if icons.drone %}<img src="{{ icons.drone }}" class="base-icon">{% endif %}
+                            <div class="base-meta">
+                                <div class="base-label">无人机</div>
+                                <div class="base-val">{{ base.labor }}</div>
+                            </div>
+                        </div>
+                        <div class="base-item">
+                            {% if icons.rest %}<img src="{{ icons.rest }}" class="base-icon">{% endif %}
+                            <div class="base-meta">
+                                <div class="base-label">休息进度</div>
+                                <div class="base-val">{{ base.rest }}</div>
+                            </div>
+                        </div>
+                        <div class="base-item">
+                            {% if icons.order %}<img src="{{ icons.order }}" class="base-icon">{% endif %}
+                            <div class="base-meta">
+                                <div class="base-label">订单进度</div>
+                                <div class="base-val">{{ base.order }}</div>
+                            </div>
+                        </div>
+                        <div class="base-item">
+                            {% if icons.manufacture %}<img src="{{ icons.manufacture }}" class="base-icon">{% endif %}
+                            <div class="base-meta">
+                                <div class="base-label">制造进度</div>
+                                <div class="base-val">{{ base.manufacture }}</div>
+                            </div>
+                        </div>
+                        <div class="base-item">
+                            <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='47' fill='%23F4511E'/%3E%3Cpath d='M15 28 Q8 36 13 44 Q18 38 15 28' fill='%230F8B8D'/%3E%3Ccircle cx='14' cy='47' r='3' fill='%230F8B8D'/%3E%3Ccircle cx='36' cy='44' r='6.5' fill='%23211A16'/%3E%3Ccircle cx='64' cy='44' r='6.5' fill='%23211A16'/%3E%3Cpath d='M38 62 Q50 78 62 62' fill='%23FFC1D9' stroke='%23211A16' stroke-width='3'/%3E%3Cpath d='M46 63 Q50 85 54 63' fill='%23FF80AB'/%3E%3C/svg%3E" class="base-icon">
+                            <div class="base-meta">
+                                <div class="base-label">干员疲劳</div>
+                                <div class="base-val">{{ base.tired }}</div>
+                            </div>
+                        </div>
+                        <div class="base-item">
+                            {% if icons.clue %}<img src="{{ icons.clue }}" class="base-icon">{% endif %}
+                            <div class="base-meta">
+                                <div class="base-label">线索交流</div>
+                                <div class="base-val">{{ base.clue }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if show.daily %}
+                <div class="stat-card card-h100">
+                    <div class="stat-top">
+                        <div class="stat-info">
+                            <div class="stat-icon-box">
+                                {% if icons.daily %}<img src="{{ icons.daily }}" class="stat-icon-img">{% else %}📋{% endif %}
+                            </div>
+                            <div class="stat-labels">
+                                <div class="stat-name-cn">每日任务</div>
+                                <div class="stat-name-en">DAILY MISSION</div>
+                            </div>
+                        </div>
+                        <div class="stat-val-group">
+                            <span class="stat-cur">{{ daily.cur }}</span>
+                            <span class="stat-total">/{{ daily.total }}</span>
+                        </div>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: {{ daily.percent }}%; background-color: {{ daily.color }}; color: {{ daily.color }};"></div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if show.weekly %}
+                <div class="stat-card card-h100">
+                    <div class="stat-top">
+                        <div class="stat-info">
+                            <div class="stat-icon-box">
+                                {% if icons.weekly %}<img src="{{ icons.weekly }}" class="stat-icon-img">{% else %}📅{% endif %}
+                            </div>
+                            <div class="stat-labels">
+                                <div class="stat-name-cn">每周任务</div>
+                                <div class="stat-name-en">WEEKLY MISSION</div>
+                            </div>
+                        </div>
+                        <div class="stat-val-group">
+                            <span class="stat-cur">{{ weekly.cur }}</span>
+                            <span class="stat-total">/{{ weekly.total }}</span>
+                        </div>
+                    </div>
+                    <div class="progress-track">
+                        <div class="progress-fill" style="width: {{ weekly.percent }}%; background-color: {{ weekly.color }}; color: {{ weekly.color }};"></div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if show.tower %}
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <div class="stat-info">
+                            <div class="stat-icon-box">
+                                {% if icons.tower %}<img src="{{ icons.tower }}" class="stat-icon-img">{% else %}🏰{% endif %}
+                            </div>
+                            <div class="stat-labels">
+                                <div class="stat-name-cn">保全派驻</div>
+                                <div class="stat-name-en">PRESERVATION // TOWER</div>
+                            </div>
+                        </div>
+                        <div class="stat-val-group">
+                            <span class="stat-cur">{{ tower.best }}</span>
+                            <span class="stat-total" style="font-size: 15px;">FLOOR</span>
+                        </div>
+                    </div>
+                    <div class="tower-rewards">
+                        <div class="tower-row">
+                            {% if icons.item_h %}<img src="{{ icons.item_h }}" class="tower-ico">{% endif %}
+                            <div class="tower-label">数据增补仪</div>
+                            <div class="tower-mini-track">
+                                <div class="tower-mini-fill" style="width: {{ tower.higher_percent }}%; background-color: {{ tower.color }}; color: {{ tower.color }};"></div>
+                            </div>
+                            <div class="tower-count">{{ tower.higher_cur }}/{{ tower.higher_total }}</div>
+                        </div>
+                        <div class="tower-row">
+                            {% if icons.item_l %}<img src="{{ icons.item_l }}" class="tower-ico">{% endif %}
+                            <div class="tower-label">数据增补条</div>
+                            <div class="tower-mini-track">
+                                <div class="tower-mini-fill" style="width: {{ tower.lower_percent }}%; background-color: {{ tower.color }}; color: {{ tower.color }};"></div>
+                            </div>
+                            <div class="tower-count">{{ tower.lower_cur }}/{{ tower.lower_total }}</div>
+                        </div>
+                    </div>
+                    <div class="tower-term">{% if tower.term %}本期截至 {{ tower.term }}{% endif %}</div>
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+
+        </div>
+
+        <!-- 玩家名片：铺满左右 -->
+        <div class="hud-footer">
+            <div class="user-card">
+                <div class="avatar-hex">
+                    {% if avatar_url %}
+                    <img src="{{ avatar_url }}" class="avatar-img">
+                    {% endif %}
+                </div>
+                <div class="user-info">
+                    <div class="user-name">{{ user_name|truncate(14, True, '') }}</div>
+                    <div class="user-uid">UID {{ uid }}</div>
+                </div>
+                <div class="user-level-box">
+                    <div class="user-level-val">{{ user_level }}</div>
+                    <div class="user-level-label">LEVEL</div>
+                </div>
+                <div class="channel-badge {% if channel == 'B服' %}b{% endif %}">
+                    {{ channel }}
+                </div>
+            </div>
+            <div class="footer-credit">Power by GsCore &amp; Created By XArknightsUID</div>
+        </div>
+
+    </div>
+
+</div>
+</body>
+</html>

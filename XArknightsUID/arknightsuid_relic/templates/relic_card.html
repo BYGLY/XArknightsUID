@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0b0e13; font-family: "Noto Sans CJK SC", "Source Han Sans CN", sans-serif; }
+  .num-font { font-family: "Glow Sans SC", "Noto Sans CJK SC", sans-serif; font-weight: 800; letter-spacing: .5px; }
+  .container {
+    position: relative; width: 1000px; color: #eef2f8; padding-bottom: 28px;
+    background:
+      radial-gradient(1200px 520px at 8% -10%, rgba(90,169,255,.24), transparent 62%),
+      radial-gradient(900px 460px at 94% 2%, rgba(53,211,154,.18), transparent 64%),
+      radial-gradient(700px 420px at 50% 108%, rgba(255,194,75,.12), transparent 66%),
+      linear-gradient(180deg, #151a23 0%, #0d1117 100%);
+  }
+  .glass {
+    background: rgba(255,255,255,.055);
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 14px 36px rgba(0,0,0,.30);
+  }
+  .head { display: flex; align-items: center; gap: 22px; padding: 30px 34px 20px; }
+  .head .pic { width: 132px; height: 132px; border-radius: 22px; object-fit: contain; }
+  .themes-under { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .themes-under span { font-size: 15px; color: #7d8a9c; letter-spacing: .5px; }
+  .head .t1 { font-size: 21px; color: #9fb0c6; letter-spacing: 3px; }
+  .head .t2 { margin-top: 6px; font-size: 44px; font-family: "Glow Sans SC", "Noto Sans CJK SC", sans-serif;
+              font-weight: 800; letter-spacing: 1px; }
+  .head .right { margin-left: auto; flex: 0 0 auto; white-space: nowrap; align-self: flex-start; padding-top: 6px; }
+  .rarity { white-space: nowrap; display: inline-block; padding: 7px 18px; border-radius: 10px; font-size: 17px; font-weight: 700; letter-spacing: 1px; }
+  .rarity.NONE { color: #b8c2cf; border: 1px solid rgba(184,194,207,.45); background: rgba(184,194,207,.08); }
+  .rarity.RARE { color: #ff9db0; border: 1px solid rgba(255,157,176,.5); background: rgba(255,157,176,.12); }
+  .rarity.SUPER_RARE { color: #ffd489; border: 1px solid rgba(255,196,73,.55); background: rgba(255,196,73,.12); }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 34px 6px; }
+  .chip { padding: 7px 15px; border-radius: 12px; font-size: 16px; font-weight: 600;
+          background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #d7e3f2; }
+  .chip.SUPER_RARE { color: #ffd489; border-color: rgba(255,196,73,.5); background: rgba(255,196,73,.12); }
+  .chip.RARE { color: #8fd2ff; border-color: rgba(90,169,255,.35); background: rgba(90,169,255,.12); }
+  .chip.CURSE { color: #ff9db0; border-color: rgba(255,120,140,.45); background: rgba(255,120,140,.12); }
+  .price-box { position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
+               display: flex; flex-direction: column; align-items: center; gap: 0; }
+  .price-box img.stone { width: 48px; height: 48px; object-fit: contain;
+                         filter: drop-shadow(0 2px 5px rgba(0,0,0,.45)); }
+  .price-box b { font-family: "Glow Sans SC", "Noto Sans CJK SC", sans-serif; font-size: 21px; font-weight: 800; }
+  .price-box.noshop img.stone { opacity: .45; filter: grayscale(.4); }
+  .price-box.noshop b.x { color: #ff6b6b; font-size: 22px; line-height: 1; margin-top: 1px; }
+  .price-low b { color: #b8c2cf; }
+  .price-mid b { color: #ff9db0; }
+  .price-high b { color: #ffd489; }
+  .sec-title { padding: 26px 34px 12px; font-size: 20px; color: #a9b8cb; letter-spacing: 2px; }
+  .cards { display: flex; flex-direction: column; gap: 14px; padding: 0 34px; }
+  .card { position: relative; border-radius: 18px; padding: 16px 92px 16px 22px; }
+  .card .row { display: flex; align-items: baseline; gap: 14px; }
+  .card .row + .row { margin-top: 10px; }
+  .card .k { flex: 0 0 78px; font-size: 16px; color: #93a3b8; }
+  .card .v { flex: 1; font-size: 18px; line-height: 1.7; color: #e6eef8; }
+  .theme-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .theme-name { font-size: 21px; font-weight: 700; color: #dfe9f6; letter-spacing: .5px; }
+  .desc { margin: 4px 34px 0; padding: 16px 20px; border-radius: 16px;
+          background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+          border-left: 3px solid rgba(157,251,225,.55); }
+  .desc .v { font-size: 18.5px; line-height: 2.0; color: #dbe6f4; letter-spacing: .3px; }
+  .card .li { align-items: flex-start; }
+  .note-term { color: #e6eef8; font-weight: 700; }
+  .card .li .dot { flex: 0 0 10px; color: #ffd489; font-weight: 800; }
+  .kw-hp-max { color: #4a8cff; font-weight: 700; }
+  .kw-hp { color: #8fd2ff; font-weight: 700; }
+  .kw-hope { color: #ffb066; font-weight: 700; }
+  .foot { padding: 24px 34px 0; display: flex; font-size: 13px; color: #5f6f84; }
+  .foot .r { margin-left: auto; }
+</style></head><body>
+<div class="container">
+  <div class="head">
+    {% if icon %}<img class="pic" src="{{ icon }}">{% endif %}
+    <div>
+      <div class="t1">收 藏 品</div>
+      <div class="t2">{{ name }}</div>
+      <div class="themes-under">{% for t in themes %}<span>{{ t.theme }}{% if not loop.last %} · {% endif %}</span>{% endfor %}</div>
+    </div>
+    <div class="right">
+      {% for b in badges %}{% if not b.price %}<span class="rarity {{ b.c }}">{{ b.k }}</span>{% endif %}{% endfor %}
+    </div>
+  </div>
+
+
+  {% if desc %}
+  <div class="sec-title">描述</div>
+  <div class="desc"><div class="v">{{ desc }}</div></div>
+  {% endif %}
+
+  {% if summary_html %}
+  <div class="sec-title">总结效果</div>
+  <div class="desc"><div class="v">{{ summary_html|safe }}</div></div>
+  {% endif %}
+
+  <div class="sec-title">各集成战略</div>
+  <div class="cards">
+    {% for t in themes %}
+    <div class="card glass">
+      <div class="theme-head">
+        <span class="theme-name">{{ t.theme }}</span>
+        {% for part in t.badges %}<span class="chip">{{ part }}</span>{% endfor %}
+        {% if not t.show_price and t.noshop %}<span class="price-box noshop"><img class="stone" src="{{ stone_icon }}"><b class="x">✕</b></span>{% elif t.show_price %}<span class="price-box price-{{ t.tier }}"><img class="stone" src="{{ stone_icon }}"><b>{{ t.price }}</b></span>{% endif %}
+      </div>
+      {% for f in t.fields %}<div class="row"><span class="k">{{ f.k }}</span><span class="v">{{ f.v_html|safe if f.v_html else f.v }}</span></div>{% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+
+  {% if notes %}
+  <div class="sec-title">备注</div>
+  <div class="cards">
+    <div class="card glass">
+      {% for n in notes %}
+        {% if n is mapping %}
+          {% if n.intro %}<div class="row"><span class="v" style="flex:1">{{ n.intro|safe }}</span></div>{% endif %}
+          {% for it in n.items %}<div class="row li"><span class="dot">·</span><span class="v">{{ it|safe }}</span></div>{% endfor %}
+        {% else %}
+          {% for line in n.split('\n') %}
+            {% set parts = line.split('：', 1) %}
+            {% if parts|length > 1 and parts[0]|length <= 14 %}
+              <div class="row li"><span class="dot">·</span><span class="v"><b class="note-term">{{ parts[0] }}：</b>{{ parts[1] }}</span></div>
+            {% else %}
+              <div class="row"><span class="v" style="flex:1">{{ line|safe }}</span></div>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="foot"><span>Power by GsCore &amp; Created By XArknightsUID</span><span class="r">{{ generated }}</span></div>
+</div>
+</body></html>
