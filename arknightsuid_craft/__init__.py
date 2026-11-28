@@ -194,6 +194,7 @@ async def _fetch_items() -> dict[str, dict]:
                     break
 
         fields = []
+        obtain_html = ""
         if obtain:
             import html as _html
 
@@ -201,7 +202,7 @@ async def _fetch_items() -> dict[str, dict]:
                 f'<span class="chip">{_html.escape(x)}</span>'
                 for x in dict.fromkeys(obtain_parts)
             )
-            fields.insert(0, {"k": "额外获取方式", "v": chips})
+            obtain_html = chips
 
         if desc:
             fields.append({"k": "描述", "v": _colorize(desc)})
@@ -209,7 +210,8 @@ async def _fetch_items() -> dict[str, dict]:
             fields.append({"k": "备注", "v": _colorize("\n".join(dict.fromkeys(notes)))})
 
         items[name] = {"name": name, "cat": cat, "icon": icon, "fields": fields,
-                       "effect": effect, "desc2": "", "price": price, "prices": prices}
+                       "effect": effect, "desc2": "", "price": price, "prices": prices,
+                       "obtain_html": obtain_html}
     return items
 
 
@@ -222,6 +224,7 @@ async def build_craft(name: str, item: dict) -> bytes:
         "price": item.get("price") or 0,
         "prices": item.get("prices") or [],
         "effect": _colorize(item.get("effect") or ""),
+        "obtain_html": item.get("obtain_html") or "",
         "stone_icon": "https://media.prts.wiki/a/a9/"
                       "%E9%9B%86%E6%88%90%E6%88%98%E7%95%A5_%E9%81%93%E5%85%B7_%E6%BA%90%E7%9F%B3%E9%94%AD.png",
         "generated": time.strftime("%Y-%m-%d %H:%M"),
