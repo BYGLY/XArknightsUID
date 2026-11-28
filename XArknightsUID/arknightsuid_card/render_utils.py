@@ -25,8 +25,8 @@ from gsuid_core.logger import logger
 # ---------- 配置 ----------
 EXECUTABLE_ENV = "XARK_CHROMIUM_EXECUTABLE"
 KEEP_BROWSER_ENV = "XARK_KEEP_BROWSER"
-# 默认常驻浏览器：首次启动后复用，重载插件也不重启；设 XARK_KEEP_BROWSER=0 可恢复用完即关
-AUTO_CLOSE_BROWSER = os.getenv(KEEP_BROWSER_ENV, "1").strip() in ("0", "false", "off", "no")
+# 默认用完即关（小内存机器防堆积）；设 XARK_KEEP_BROWSER=1 可开启常驻加速
+AUTO_CLOSE_BROWSER = os.getenv(KEEP_BROWSER_ENV, "0").strip() not in ("1", "true", "on", "yes")
 
 _MAX_BROWSER_USES = 1000
 _BROWSER_IDLE_TTL = 120

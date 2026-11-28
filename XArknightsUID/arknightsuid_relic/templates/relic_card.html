@@ -35,7 +35,8 @@
   .chip.SUPER_RARE { color: #ffd489; border-color: rgba(255,196,73,.5); background: rgba(255,196,73,.12); }
   .chip.RARE { color: #8fd2ff; border-color: rgba(90,169,255,.35); background: rgba(90,169,255,.12); }
   .chip.CURSE { color: #ff9db0; border-color: rgba(255,120,140,.45); background: rgba(255,120,140,.12); }
-  .price-box { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .price-box { position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
+               display: flex; flex-direction: column; align-items: center; gap: 0; }
   .price-box img.stone { width: 48px; height: 48px; object-fit: contain;
                          filter: drop-shadow(0 2px 5px rgba(0,0,0,.45)); }
   .price-box b { font-family: "Glow Sans SC", "Noto Sans CJK SC", sans-serif; font-size: 21px; font-weight: 800; }
@@ -44,7 +45,7 @@
   .price-high b { color: #ffd489; }
   .sec-title { padding: 26px 34px 12px; font-size: 20px; color: #a9b8cb; letter-spacing: 2px; }
   .cards { display: flex; flex-direction: column; gap: 14px; padding: 0 34px; }
-  .card { border-radius: 18px; padding: 18px 22px; }
+  .card { position: relative; border-radius: 18px; padding: 16px 92px 16px 22px; }
   .card .row { display: flex; align-items: baseline; gap: 14px; }
   .card .row + .row { margin-top: 10px; }
   .card .k { flex: 0 0 78px; font-size: 16px; color: #93a3b8; }
@@ -84,7 +85,7 @@
       <div class="theme-head">
         <span class="theme-name">{{ t.theme }}</span>
         {% if t.badge %}<span class="chip">{{ t.badge }}</span>{% endif %}
-        {% if t.price %}<span class="price-box {% if t.price >= 16 %}price-high{% elif t.price >= 9 %}price-mid{% else %}price-low{% endif %}" style="margin-left:auto"><img class="stone" src="{{ stone_icon }}"><b>{{ t.price }}</b></span>{% endif %}
+        {% if t.price %}<span class="price-box {% if t.price >= 16 %}price-high{% elif t.price >= 9 %}price-mid{% else %}price-low{% endif %}"><img class="stone" src="{{ stone_icon }}"><b>{{ t.price }}</b></span>{% endif %}
       </div>
       {% if t.effect %}<div class="row"><span class="k">效果</span><span class="v">{{ t.effect }}</span></div>{% endif %}
       {% if t.unlock %}<div class="row"><span class="k">解锁方式</span><span class="v">{{ t.unlock }}</span></div>{% endif %}
