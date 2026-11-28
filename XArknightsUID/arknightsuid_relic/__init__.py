@@ -223,6 +223,19 @@ async def _fetch_prts_detail(name: str) -> dict | None:
     def txt(cell) -> str:
         return " ".join(cell.get_text(" ").split())
 
+    def txt_rich(cell) -> str:
+        """按 <br> 保留换行、去掉空行、行内空格规整"""
+        parts = []
+        for el in cell.descendants:
+            name = getattr(el, "name", None)
+            if name == "br":
+                parts.append("\n")
+            elif isinstance(el, str):
+                parts.append(str(el))
+        lines = [" ".join(ln.split()) for ln in "".join(parts).split("\n")]
+        lines = [ln for ln in lines if ln]
+        return "\n".join(lines)
+
     def txt_lines(cell) -> str:
         """保留换行：用于效果/备注这类多行内容"""
         lines = []
@@ -290,7 +303,7 @@ async def _fetch_prts_detail(name: str) -> dict | None:
         if head == "描述" or any(txt(c) == "描述" for c in cells):
             nxt = rows[i + 1].find_all(["th", "td"]) if i + 1 < len(rows) else []
             if nxt:
-                desc = " ".join(nxt[0].get_text("").split())
+                desc = txt_rich(nxt[0])
             i += 2
             continue
 
@@ -340,15 +353,15 @@ async def _fetch_prts_detail(name: str) -> dict | None:
                 continue
             value = ""
             if idx + 1 < len(cells) and cells[idx + 1].name == "td":
-                value = cells[idx + 1].get_text("")
+                value = txt_rich(cells[idx + 1])
             if not value and i + 1 < len(rows):
                 nxt = rows[i + 1].find_all(["th", "td"])
                 if nxt and nxt[0].name == "td":
-                    value = nxt[0].get_text("")
-            value = " ".join(value.split())
+                    value = txt_rich(nxt[0])
             value = re.sub(r"R\(%\)", "", value)
             # 只在语义边界换行，避免被行内标签切碎
             value = re.sub(r"\s*(?=难度\s*\d)", "\n", value)
+            value = re.sub(r"\n{2,}", "\n", value)
             value = re.sub(r"\s*(?=(?:立即|在|当|若|每|拥有|获得|该)[^，。；]{0,6}(?:时|后|中))", "\n", value) if False else value
             value = value.strip()
             if "藏品符文" in value:
