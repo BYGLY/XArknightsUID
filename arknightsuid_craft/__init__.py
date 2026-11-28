@@ -168,8 +168,16 @@ async def _fetch_items() -> dict[str, dict]:
                         break
                 if not label:
                     continue
-                vis = tip.find("span")
-                num = "".join(ch for ch in (vis.get_text(" ") if vis else "") if ch.isdigit())
+                # 可见文本 = 整个 tip 去掉 tooltip 文案，再取数字（0 也要保留）
+                whole = " ".join(tip.get_text(" ").split())
+                tip_txt = ""
+                for t in tip.select("span[data-trigger]"):
+                    tip_txt = " ".join(t.get_text(" ").split())
+                visible = whole.replace(tip_txt, "") if tip_txt else whole
+                num = "".join(ch for ch in visible if ch.isdigit())
+                # 购入价为 0 时页面不显示数字（只有标签），按 0 处理
+                if not num and "估价" not in label:
+                    num = "0"
                 if num and not any(x["k"] == label for x in prices):
                     prices.append({"k": label, "v": int(num)})
         if not prices and price:

@@ -16,7 +16,11 @@
   .head .t2 { margin-top: 6px; font-size: 42px; font-weight: 800; letter-spacing: 1px;
     font-family: "Glow Sans SC", "Noto Sans CJK SC", sans-serif; }
   .head .right { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-  .head .right .prow { display: flex; align-items: baseline; gap: 6px; }
+  .head .right .prow { display: grid; grid-template-columns: 48px 30px; align-items: center;
+                       justify-items: end; column-gap: 4px; }
+  .head .right .prow img { justify-self: center; }
+  .head .right .prow b { text-align: right; font-variant-numeric: tabular-nums; font-size: 20px; }
+  .head .right .prow b.x { color: #ff6b6b; font-size: 20px; }
   .head .right .prow.appraise img { filter: grayscale(.85) brightness(.75); opacity: .8; }
   .head .right .prow.appraise b { color: #b8c2cf; }
   .head .right img { width: 48px; height: 48px; object-fit: contain; }
@@ -43,7 +47,7 @@
     </div>
     <div class="right">
       {% for p in prices %}
-      <div class="prow{% if '估价' in p.k %} appraise{% endif %}"><img src="{{ stone_icon }}"><b>{{ p.v }}</b></div>
+      <div class="prow{% if '估价' in p.k %} appraise{% endif %}"><img src="{{ stone_icon }}">{% if p.v == 0 and '估价' not in p.k %}<b class="x">✕</b>{% else %}<b>{{ p.v }}</b>{% endif %}</div>
       {% endfor %}
     </div>
   </div>
