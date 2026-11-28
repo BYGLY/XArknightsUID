@@ -1,68 +1,85 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#05080c;font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;color:#eaf4f2}
-.container{width:880px;padding:26px 28px 22px;
-  background:radial-gradient(860px 400px at 10% -8%, rgba(120,100,255,.18), transparent 62%),
-             radial-gradient(700px 360px at 96% 2%, rgba(70,190,210,.16), transparent 64%),
-             linear-gradient(180deg,#0c1219 0%,#06090d 100%)}
-.top{display:flex;gap:18px;align-items:center}
-.pic{width:104px;height:104px;border-radius:14px;object-fit:contain;background:rgba(255,255,255,.05);
-  border:1px solid rgba(255,255,255,.12)}
-.t1{font-size:32px;font-weight:800;letter-spacing:.02em;
-  background:linear-gradient(100deg,#fff,#c3b6ff 55%,#9dfbe1);
-  -webkit-background-clip:text;background-clip:text;color:transparent}
-.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.b{font-size:12px;padding:3px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);
-  color:#cfe9e4;background:rgba(255,255,255,.05)}
-.b.SUPER_RARE{color:#ffd76a;border-color:rgba(255,215,106,.35);background:rgba(255,215,106,.08)}
-.b.RARE{color:#9dfbe1;border-color:rgba(157,251,225,.3);background:rgba(157,251,225,.07)}
-.b.CURSE{color:#ff8fa3;border-color:rgba(255,143,163,.32);background:rgba(255,143,163,.08)}
-.b.SHOP{color:#ffc86a;border-color:rgba(255,200,106,.3);background:rgba(255,200,106,.07)}
-.b.SAC{color:#8fa8ff;border-color:rgba(143,168,255,.3);background:rgba(143,168,255,.08)}
-.sec{margin-top:18px;display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;color:#cfe9e4}
-.sec:before{content:"";width:4px;height:14px;border-radius:2px;background:#9d8cff}
-.txt{margin-top:9px;font-size:14.5px;line-height:1.9;color:#c6d8d4;
-  padding:13px 15px;border-radius:12px;background:rgba(255,255,255,.035);
-  border:1px solid rgba(255,255,255,.075);white-space:pre-wrap}
-.theme{margin-top:10px;border-radius:12px;border:1px solid rgba(255,255,255,.09);
-  background:rgba(255,255,255,.03);overflow:hidden}
-.theme .th{padding:9px 14px;font-size:13.5px;font-weight:700;color:#c3b6ff;
-  background:rgba(157,140,255,.10);border-bottom:1px solid rgba(255,255,255,.07)}
-.theme .row{display:flex;gap:12px;padding:9px 14px;font-size:13.5px;color:#c6d8d4;line-height:1.8}
-.theme .row + .row{border-top:1px solid rgba(255,255,255,.05)}
-.theme .k{flex:0 0 76px;color:#7f9a97}
-.theme .tb{margin-left:8px;font-size:11.5px;font-weight:500;color:#ffd76a;
-  padding:1px 7px;border-radius:6px;background:rgba(255,215,106,.10);border:1px solid rgba(255,215,106,.28)}
-.theme .shop{display:flex;align-items:center;gap:6px}
-.theme .shop b{color:#ffd76a}
-.stone{width:16px;height:16px;object-fit:contain;vertical-align:-3px}
-.b b{color:#ffd76a;margin-left:2px}
-.tb.price{display:inline-flex;align-items:center;gap:4px;color:#ffd76a;background:rgba(255,215,106,.10);border-color:rgba(255,215,106,.28)}
-.foot{margin-top:18px;display:flex;font-size:12px;color:#4f6b67}
-.foot .r{margin-left:auto}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0b0e13; font-family: "Noto Sans CJK SC", "Source Han Sans CN", sans-serif; }
+  .num-font { font-family: "Glow Sans SC", "Noto Sans CJK SC", sans-serif; font-weight: 800; letter-spacing: .5px; }
+  .container {
+    position: relative; width: 1000px; color: #eef2f8; padding-bottom: 28px;
+    background:
+      radial-gradient(1200px 520px at 8% -10%, rgba(90,169,255,.24), transparent 62%),
+      radial-gradient(900px 460px at 94% 2%, rgba(53,211,154,.18), transparent 64%),
+      radial-gradient(700px 420px at 50% 108%, rgba(255,194,75,.12), transparent 66%),
+      linear-gradient(180deg, #151a23 0%, #0d1117 100%);
+  }
+  .glass {
+    background: rgba(255,255,255,.055);
+    border: 1px solid rgba(255,255,255,.10);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 14px 36px rgba(0,0,0,.30);
+  }
+  .head { display: flex; align-items: center; gap: 22px; padding: 30px 34px 20px; }
+  .head .pic { width: 96px; height: 96px; border-radius: 22px; object-fit: contain;
+               background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
+  .head .t1 { font-size: 21px; color: #9fb0c6; letter-spacing: 3px; }
+  .head .t2 { margin-top: 6px; font-size: 44px; font-family: "Glow Sans SC", "Noto Sans CJK SC", sans-serif;
+              font-weight: 800; letter-spacing: 1px; }
+  .head .right { margin-left: auto; text-align: right; font-size: 17px; color: #93a3b8; line-height: 1.9; }
+  .badges { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 34px 6px; }
+  .chip { padding: 7px 15px; border-radius: 12px; font-size: 16px; font-weight: 600;
+          background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #d7e3f2; }
+  .chip.SUPER_RARE { color: #ffd489; border-color: rgba(255,196,73,.5); background: rgba(255,196,73,.12); }
+  .chip.RARE { color: #8fd2ff; border-color: rgba(90,169,255,.35); background: rgba(90,169,255,.12); }
+  .chip.CURSE { color: #ff9db0; border-color: rgba(255,120,140,.45); background: rgba(255,120,140,.12); }
+  .chip.price { display: inline-flex; align-items: center; gap: 6px; color: #ffd489;
+                border-color: rgba(255,196,73,.5); background: rgba(255,196,73,.12); }
+  .stone { width: 18px; height: 18px; object-fit: contain; }
+  .sec-title { padding: 26px 34px 12px; font-size: 20px; color: #a9b8cb; letter-spacing: 2px; }
+  .cards { display: flex; flex-direction: column; gap: 14px; padding: 0 34px; }
+  .card { border-radius: 18px; padding: 18px 22px; }
+  .card .row { display: flex; align-items: baseline; gap: 14px; }
+  .card .row + .row { margin-top: 10px; }
+  .card .k { flex: 0 0 78px; font-size: 16px; color: #93a3b8; }
+  .card .v { flex: 1; font-size: 18px; line-height: 1.7; color: #e6eef8; }
+  .theme-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .theme-name { font-size: 21px; font-weight: 700; color: #dfe9f6; letter-spacing: .5px; }
+  .desc { margin: 18px 34px 0; }
+  .desc .v { font-size: 18px; line-height: 1.9; color: #d7e3f2; }
+  .foot { padding: 24px 34px 0; display: flex; font-size: 13px; color: #5f6f84; }
+  .foot .r { margin-left: auto; }
 </style></head><body>
 <div class="container">
-  <div class="top">
+  <div class="head">
     {% if icon %}<img class="pic" src="{{ icon }}">{% endif %}
     <div>
-      <div class="t1">{{ name }}</div>
-      <div class="badges">{% for b in badges %}<span class="b {{ b.c }}">{% if b.price %}<img class="stone" src="{{ stone_icon }}"><b>{{ b.price }}</b>{% else %}{{ b.k }}{% endif %}</span>{% endfor %}</div>
+      <div class="t1">收 藏 品</div>
+      <div class="t2">{{ name }}</div>
+    </div>
+    <div class="right">
+      {% for b in badges %}{% if not b.price %}<div>{{ b.k }}</div>{% endif %}{% endfor %}
     </div>
   </div>
 
-  {% if desc %}<div class="sec">描述</div><div class="txt">{{ desc }}</div>{% endif %}
 
-  <div class="sec">各集成战略效果</div>
-  {% for t in themes %}
-  <div class="theme">
-    <div class="th">{{ t.theme }}{% if t.badge %}<span class="tb">{{ t.badge }}</span>{% endif %}{% if t.price %}<span class="tb price"><img class="stone" src="{{ stone_icon }}">{{ t.price }}</span>{% endif %}</div>
-    {% if t.effect %}<div class="row"><span class="k">效果</span><span>{{ t.effect }}</span></div>{% endif %}
-    {% if t.unlock %}<div class="row"><span class="k">解锁方式</span><span>{{ t.unlock }}</span></div>{% endif %}
-    {% if t.note %}<div class="row"><span class="k">备注</span><span>{{ t.note }}</span></div>{% endif %}
+  {% if desc %}
+  <div class="sec-title">描 述</div>
+  <div class="desc"><div class="v">{{ desc }}</div></div>
+  {% endif %}
+
+  <div class="sec-title">各 集 成 战 略</div>
+  <div class="cards">
+    {% for t in themes %}
+    <div class="card glass">
+      <div class="theme-head">
+        <span class="theme-name">{{ t.theme }}</span>
+        {% if t.badge %}<span class="chip">{{ t.badge }}</span>{% endif %}
+        {% if t.price %}<span class="chip price"><img class="stone" src="{{ stone_icon }}">{{ t.price }}</span>{% endif %}
+      </div>
+      {% if t.effect %}<div class="row"><span class="k">效果</span><span class="v">{{ t.effect }}</span></div>{% endif %}
+      {% if t.unlock %}<div class="row"><span class="k">解锁方式</span><span class="v">{{ t.unlock }}</span></div>{% endif %}
+      {% if t.note %}<div class="row"><span class="k">备注</span><span class="v">{{ t.note }}</span></div>{% endif %}
+    </div>
+    {% endfor %}
   </div>
-  {% endfor %}
 
   <div class="foot"><span>Power by GsCore &amp; Created By XArknightsUID</span><span class="r">{{ generated }}</span></div>
 </div>

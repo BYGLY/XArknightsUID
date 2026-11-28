@@ -78,10 +78,7 @@ def _badges(r: dict) -> list[dict]:
         out.append({"k": "诅咒", "c": "CURSE"})
     if r["canSacrifice"]:
         out.append({"k": "可拆解", "c": "SAC"})
-    if r["value"] > 0:
-        out.append({"k": str(r["value"]), "c": "SHOP", "price": int(r["value"])})
-    else:
-        out.append({"k": "不可购买", "c": "NOSHOP"})
+    # 价格按肉鸽各自显示，顶部不再合并
     return out
 
 
@@ -347,6 +344,7 @@ async def build_relic(name: str):
             "effect": t.get("effect") or "",
             "unlock": t.get("unlock") or "",
             "note": t.get("note") or "",
+            "price": int(t.get("price") or 0),
         })
 
     if not themes and local:
