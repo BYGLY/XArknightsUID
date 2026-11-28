@@ -96,6 +96,14 @@
         "need_admin": false
       },
       {
+        "name": "练度",
+        "desc": "干员收集/精英化/职业分布/时装与最练度干员",
+        "eg": "练度",
+        "need_ck": false,
+        "need_sk": true,
+        "need_admin": false
+      },
+      {
         "name": "卡片",
         "desc": "明日方舟综合信息卡片",
         "eg": "卡片",
