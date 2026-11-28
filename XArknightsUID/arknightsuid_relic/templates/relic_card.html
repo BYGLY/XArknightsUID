@@ -82,6 +82,11 @@
   <div class="desc"><div class="v">{{ desc }}</div></div>
   {% endif %}
 
+  {% if summary_html %}
+  <div class="sec-title">总结效果</div>
+  <div class="desc"><div class="v">{{ summary_html|safe }}</div></div>
+  {% endif %}
+
   <div class="sec-title">各集成战略</div>
   <div class="cards">
     {% for t in themes %}

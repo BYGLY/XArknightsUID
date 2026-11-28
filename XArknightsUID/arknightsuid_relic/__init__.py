@@ -350,6 +350,14 @@ async def _fetch_prts_detail(name: str) -> dict | None:
         p = max(prices)
         rarity = "RARE" if 10 <= p < 15 else ("SUPER_RARE" if p >= 15 else "NONE")
     rarity = rarity or "NONE"
+    # 总结效果：所有主题效果完全一致时才给
+    effects = []
+    for t in themes:
+        eff = next((x["v"] for x in (t.get("fields") or []) if x["k"] == "效果"), "")
+        if eff:
+            effects.append(eff)
+    summary = effects[0] if len(effects) >= 2 and len(set(effects)) == 1 else ""
+
     # 价格显示规则：
     #   带「不在诡意行商出售」的主题不显示价格，
     #   例外：沉沦者的黑流树海即便不卖也显示价格；
@@ -369,7 +377,8 @@ async def _fetch_prts_detail(name: str) -> dict | None:
         t["price"] = p
         t["tier"] = "low" if p < 10 else ("mid" if p < 15 else "high")
 
-    return {"title": title, "desc": desc, "themes": themes, "icon": icon, "rarity": rarity, "notes": notes}
+    return {"title": title, "desc": desc, "themes": themes, "icon": icon, "rarity": rarity,
+            "notes": notes, "summary": summary}
 
 
 async def _relic_icons_for(names: list[str]) -> dict:
@@ -459,6 +468,7 @@ async def build_relic(name: str):
         }],
         "themes": themes,
         "notes": (detail or {}).get("notes") or [],
+        "summary_html": _colorize((detail or {}).get("summary") or ""),
         "generated": time.strftime("%Y-%m-%d %H:%M"),
     }
     return await render_html(TEMPLATE_DIR, "relic_card.html", ctx)
