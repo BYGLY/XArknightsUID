@@ -206,6 +206,7 @@ async def _build_context(uid: str, session: aiohttp.ClientSession) -> Optional[d
             "level": c.level,
             "evolvePhase": c.evolvePhase,
             "potentialRank": c.potentialRank,
+            "hasModule": any((getattr(m, "level", 0) or 0) > 0 for m in (getattr(c, "modules", None) or [])),
         }
 
     chars: List[dict] = await _gather_limited([_one_char(c) for c in char_list], limit=12)
@@ -223,6 +224,7 @@ async def _build_context(uid: str, session: aiohttp.ClientSession) -> Optional[d
             "level": a.level,
             "evolvePhase": a.evolvePhase,
             "potentialRank": a.potentialRank,
+            "hasModule": any((getattr(m, "level", 0) or 0) > 0 for m in (getattr(a, "modules", None) or [])),
         }
 
     assists: List[dict] = await _gather_limited(

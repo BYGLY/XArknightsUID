@@ -10,6 +10,8 @@ sv_ark_daily = SV("ark每日")
 @sv_ark_daily.on_fullmatch(
     (
         "每日",
+        "每周",
+        "日常",
         "mr",
         "实时便笺",
         "便笺",

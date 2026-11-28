@@ -138,7 +138,17 @@ async def ark_view(bot: Bot, ev: Event):
             except Exception as _e:
                 logger.warning(f"[XArknightsUID] 查询 UID{uid} 渠道失败: {_e}")
             current = " ← 当前" if (i == 1 and cn_is_current) else ""
-            lines.append(f"{i}. [{channel}] {nick} ({uid}){current}")
+            invalid = False
+            try:
+                cred2 = await ArknightsUser.get_user_attr_by_uid(uid, "cred")
+                token2 = await ArknightsUser.get_user_attr_by_uid(uid, "token")
+                if cred2 and token2:
+                    valid = await ark_skd_api.check_cred_valid(cred=cred2, token=token2)
+                    invalid = valid is False
+            except Exception:
+                invalid = False
+            expired = "（登录已失效）" if invalid else ""
+            lines.append(f"{i}. [{channel}] {nick} ({uid}){current}{expired}")
         lines.append("发送「ark切换uid 481617362」可切换当前使用的 UID")
 
     if jp_bind is not None:

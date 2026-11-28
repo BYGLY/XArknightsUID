@@ -422,6 +422,22 @@
             display: none;
         }
 
+        .mod-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            padding: 1px 6px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: .02em;
+            color: #06121a;
+            background: linear-gradient(120deg, #9dfbe1, #67dcff);
+            box-shadow: 0 2px 8px rgba(103, 220, 255, .35);
+            z-index: 3;
+        }
+        .char-card { position: relative; }
+
         .char-section {
             display: flex;
             flex-direction: column;
@@ -691,6 +707,7 @@
                 <div class="char-grid assist-grid">
                     {% for char in assists %}
                     <div class="char-card">
+                        {% if char.hasModule %}<span class="mod-badge">模组</span>{% endif %}
                         {% if char.avatar %}
                         <img class="char-img" src="{{ char.avatar }}">
                         {% else %}
@@ -846,6 +863,7 @@
             <div class="char-grid">
                 {% for char in chars %}
                 <div class="char-card">
+                    {% if char.hasModule %}<span class="mod-badge">模组</span>{% endif %}
                     {% if char.avatar %}
                     <img class="char-img" src="{{ char.avatar }}">
                     {% else %}

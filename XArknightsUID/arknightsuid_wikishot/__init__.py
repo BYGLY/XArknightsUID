@@ -151,10 +151,10 @@ async def capture_sections(name: str, limit: int = MAX_SECTIONS, only: str = "")
                     info = await page.evaluate(_JS_SKILLS, pos["id"]) or {}
                     starts = [y for y in (info.get("starts") or []) if y]
                     sec_end = info.get("end") or (top + height)
-                    if len(starts) >= 3:
-                        # 用每个技能图标的纵坐标作为切分点，切得准
-                        bounds = starts[:3] + [sec_end]
-                        for i in range(3):
+                    if len(starts) >= 1:
+                        # 技能数量以页面实际出现为准（2 技能的干员不再切 3 张）
+                        bounds = starts + [sec_end]
+                        for i in range(len(starts)):
                             y0 = max(0, bounds[i] - 6)
                             y1 = bounds[i + 1] - 4
                             h_i = max(120, y1 - y0)
@@ -164,8 +164,8 @@ async def capture_sections(name: str, limit: int = MAX_SECTIONS, only: str = "")
                             )
                             shots.append((f"技能{i + 1}", img))
                         continue
-                    part = height // 3
-                    for i in range(3):
+                    part = height
+                    for i in range(1):
                         img = await page.screenshot(
                             clip={"x": 0, "y": top + i * part, "width": 1000, "height": max(120, part - 40)},
                             full_page=True, type="jpeg", quality=92,
