@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0b0e13; font-family: "Noto Sans CJK SC", "Source Han Sans CN", sans-serif; }
+  .head .t2, .stat .v, .time-card .val, .total-times .d, .total-times .h, .recipe .line .num,
+  .head .t1, .total .label {
+    font-family: "Glow Sans SC", "Noto Sans CJK SC", sans-serif; font-weight: 800; letter-spacing: .5px;
+  }
+  .container {
+    position: relative; width: 1000px; color: #eef2f8; padding-bottom: 28px;
+    background:
+      radial-gradient(1200px 520px at 8% -10%, rgba(255,196,73,.20), transparent 62%),
+      radial-gradient(900px 460px at 94% 2%, rgba(90,169,255,.16), transparent 64%),
+      linear-gradient(180deg, #151a23 0%, #0d1117 100%);
+  }
+  .glass {
+    background: rgba(255,255,255,.055);
+    border: 1px solid rgba(255,255,255,.10);
+    backdrop-filter: blur(26px) saturate(150%);
+    -webkit-backdrop-filter: blur(26px) saturate(150%);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 14px 36px rgba(0,0,0,.30);
+  }
+  .head { display: flex; align-items: center; gap: 22px; padding: 30px 34px 24px; }
+  .head .ico { width: 96px; height: 96px; border-radius: 22px; object-fit: contain;
+               background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); }
+  .head .t1 { font-size: 21px; color: #c8b48f; letter-spacing: 6px; }
+  .head .t2 { margin-top: 6px; font-size: 46px; }
+  .head .t2 small { font-size: 22px; font-weight: 500; color: #93a3b8; margin-left: 10px; font-family: "Noto Sans CJK SC", sans-serif; }
+  .head .op-note { margin-left: 16px; font-size: 18px; font-weight: 500; color: #93a3b8;
+                   font-family: "Noto Sans CJK SC", sans-serif; letter-spacing: 0; }
+  .head .right { margin-left: auto; text-align: right; font-size: 17px; color: #93a3b8; line-height: 1.8; }
+  .head .right b { color: #ffe0a6; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 34px 8px; }
+  .chip { padding: 8px 16px; border-radius: 12px; font-size: 17px; font-weight: 600;
+          background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #d7e3f2; }
+  .chip.trade { color: #8fd2ff; border-color: rgba(90,169,255,.35); background: rgba(90,169,255,.12); }
+  .chip.factory { color: #ffd489; border-color: rgba(255,196,73,.55); background: rgba(255,196,73,.12); }
+  .chip.mode { color: #c8b6ff; border-color: rgba(160,130,255,.40); background: rgba(160,130,255,.12); }
+
+  .stats { display: flex; gap: 18px; padding: 20px 34px 4px; }
+  .stat { flex: 1; border-radius: 18px; padding: 18px 20px; }
+  .stat .top { display: flex; align-items: center; gap: 12px; }
+  .stat .top img { width: 46px; height: 46px; object-fit: contain; }
+  .stat .k { font-size: 16px; color: #93a3b8; }
+  .stat .v { margin-top: 8px; font-size: 36px; }
+  .stat .v small { font-size: 17px; font-weight: 500; color: #8b9bb0; margin-left: 5px; font-family: "Noto Sans CJK SC", sans-serif; }
+
+  .times { display: flex; gap: 18px; padding: 18px 34px 0; }
+  .time-card { flex: 1; border-radius: 18px; padding: 20px 22px; }
+  .time-card .row { display: flex; align-items: baseline; gap: 10px; }
+  .time-card .name { font-size: 20px; font-weight: 700; }
+  .time-card .tag { margin-left: auto; font-size: 15px; color: #93a3b8; }
+  .time-card .val { margin-top: 12px; font-size: 34px; }
+  .time-card .val small { font-size: 16px; font-weight: 500; color: #8b9bb0; margin-left: 6px; font-family: "Noto Sans CJK SC", sans-serif; }
+  .ops { display: flex; gap: 14px; margin-top: 12px; }
+  .op { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .op img { width: 52px; height: 52px; border-radius: 50%; object-fit: cover;
+            border: 1px solid rgba(255,196,73,.45); background: rgba(255,255,255,.06); }
+  .op span { font-size: 12px; color: #93a3b8; }
+  .bar { margin-top: 14px; height: 10px; border-radius: 6px; background: rgba(255,255,255,.10); overflow: hidden; }
+  .bar > i { display: block; height: 100%; border-radius: 6px; }
+  .bar.trade > i { background: linear-gradient(90deg, #2f7fd0, #7cc0ff); }
+  .bar.factory > i { background: linear-gradient(90deg, #d8a23a, #ffd489); }
+  .bottleneck { margin-top: 12px; font-size: 15px; color: #ffca6b; }
+
+  .total { margin: 20px 34px 0; border-radius: 20px; padding: 24px 28px; display: flex; align-items: center; gap: 18px;
+           background: linear-gradient(100deg, rgba(53,211,154,.16), rgba(255,255,255,.05));
+           border: 1px solid rgba(53,211,154,.45);
+           box-shadow: inset 0 1px 0 rgba(255,255,255,.10), 0 0 0 1px rgba(53,211,154,.12), 0 14px 36px rgba(53,211,154,.10); }
+  .total .label { font-size: 20px; color: #9df0c8; letter-spacing: 4px; }
+  .total-times { display: flex; align-items: baseline; gap: 16px; margin-top: 6px; }
+  .total-times .d, .total-times .h { font-size: 44px; color: #e6fff4; line-height: 1.1; }
+  .total-times .h { color: #a9dcc4; }
+  .total-times small { font-size: 18px; font-weight: 500; color: #8fc7ae; margin-left: 6px; font-family: "Noto Sans CJK SC", sans-serif; }
+  .total-times .sep { width: 2px; height: 34px; background: rgba(255,255,255,.18); border-radius: 2px; align-self: center; }
+  .total .bottle { margin-left: auto; font-size: 17px; color: #8fc7ae; }
+
+  .note { margin: 18px 34px 0; padding: 12px 18px; border-radius: 12px; font-size: 15px;
+          color: #9fb0c6; background: rgba(255,255,255,.04); border: 1px dashed rgba(255,255,255,.14); line-height: 1.7; }
+  .note b { color: #ffd489; font-weight: 700; }
+  .foot { padding: 18px 34px 0; font-size: 15px; color: #5f6a7a; display: flex; align-items: center; }
+  .foot .meta { font-size: 13px; color: #7f9a97; }
+  .foot .meta b { color: #a9f6e2; font-weight: 600; }
+  .foot .r { margin-left: auto; }
+</style>
+<style>{{ liquid_css|safe }}</style>
+</head>
+<body>
+{{ liquid_html|safe }}
+<div class="container">
+
+  <div class="head">
+    {% if icon_lmd %}<img class="ico" src="{{ icon_lmd }}">{% endif %}
+    <div>
+      <div class="t1">龙 门 币 计 划</div>
+      <div class="t2">{{ target }}<small>龙门币</small><span class="op-note">约 {{ op_count }} 个 6★ 精二干员</span></div>
+    </div>
+    <div class="right">
+      <div>预计订单 <b>{{ orders }}</b> 单</div>
+      <div>需要赤金 <b>{{ gold }}</b> 块{% if stock %}（已备齐）{% endif %}</div>
+    </div>
+  </div>
+
+  <div class="chips">
+    {% if mode_label %}<div class="chip mode">{{ mode_label }}</div>{% endif %}
+    {% for c in trade_chips %}<div class="chip trade">{{ c }}</div>{% endfor %}
+    {% if not stock %}{% for c in factory_chips %}<div class="chip factory">{{ c }}</div>{% endfor %}{% endif %}
+  </div>
+
+  <div class="stats">
+    <div class="stat glass">
+      <div class="top">{% if icon_gold %}<img src="{{ icon_gold }}">{% endif %}<div class="k">所需赤金</div></div>
+      <div class="v">{{ gold }}<small>块{% if stock %} · 已备齐{% endif %}</small></div>
+    </div>
+    <div class="stat glass">
+      <div class="top">{% if icon_order %}<img src="{{ icon_order }}">{% endif %}<div class="k">预计订单</div></div>
+      <div class="v">{{ orders }}<small>单</small></div>
+    </div>
+    <div class="stat glass">
+      <div class="top">{% if icon_lmd %}<img src="{{ icon_lmd }}">{% endif %}<div class="k">单均收益</div></div>
+      <div class="v">{{ avg_lmd }}<small>龙门币</small></div>
+    </div>
+  </div>
+
+  <div class="times">
+    <div class="time-card glass">
+      <div class="row"><span class="name">贸易站</span><span class="tag">{{ trade_stations }} 站并行</span></div>
+      <div class="val">{{ trade_hours }}<small>小时 · {{ trade_days }} 天</small></div>
+      <div class="bar trade"><i style="width: {{ trade_pct }}%"></i></div>
+      {% if op_avatars %}<div class="ops">{% for a in op_avatars %}<div class="op"><img src="{{ a.img }}"><span>{{ a.label }}</span></div>{% endfor %}</div>{% endif %}
+      {% if trade_bottleneck %}<div class="bottleneck">◆ 瓶颈在这里</div>{% endif %}
+    </div>
+    <div class="time-card glass">
+      {% if stock %}
+      <div class="row"><span class="name">制造站</span><span class="tag">赤金已备齐</span></div>
+      <div class="val">0<small>小时 · 无需生产</small></div>
+      <div class="bar factory"><i style="width: 0%"></i></div>
+      {% else %}
+      <div class="row"><span class="name">制造站</span><span class="tag">{{ factory_stations }} 站并行</span></div>
+      <div class="val">{{ factory_hours }}<small>小时 · {{ factory_days }} 天</small></div>
+      <div class="bar factory"><i style="width: {{ factory_pct }}%"></i></div>
+      {% if factory_bottleneck %}<div class="bottleneck">◆ 瓶颈在这里</div>{% endif %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="total">
+    <div>
+      <div class="label">合计用时</div>
+      <div class="total-times">
+        <span class="d">{{ total_days }}<small>天</small></span>
+        <span class="sep"></span>
+        <span class="h">{{ total_hours }}<small>小时</small></span>
+      </div>
+    </div>
+    <div class="bottle">取两条产线较慢的一侧</div>
+  </div>
+
+  <div class="note">
+    ※ 计算前提：<b>{{ trade_level }} 级贸易站</b>（龙门商法 · 贵金属订单）{% if stock %}；赤金已备齐，只算贸易站{% else %} + 制造站「赤金」（1 块 / 1:12:00）{% endif %}<br>
+    ※ 订单概率：{{ prob_text }}{% if op_names %}；特殊订单干员：{{ op_names }}{% endif %}；干员均为精二；特性 12 小时生效 / 12 小时失效轮换（效率不变）；已忽略订单满仓　<b>· 结果仅供参考</b>
+  </div>
+
+  <div class="foot">
+    <span class="r">Power by GsCore &amp; Created By XArknightsUID</span>
+  </div>
+</div>
+<script>{{ liquid_js|safe }}</script>
+</body>
+</html>

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arknights JP Player Card</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Source+Han+Sans+CN:wght@400;700;800&display=swap');
+
+        :root {
+            --c-bg: #0d0f16;
+            --c-accent: #ff5d73;
+            --c-accent2: #b48cff;
+            --c-text: #ffffff;
+            --c-subtext: #9aa0b4;
+            --c-grid: rgba(255, 255, 255, 0.04);
+            --c-card: rgba(255, 255, 255, 0.045);
+            --c-line: rgba(255, 255, 255, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            width: 760px;
+            background-color: var(--c-bg);
+            font-family: 'Source Han Sans CN', 'Noto Sans SC', sans-serif;
+            color: var(--c-text);
+            overflow-x: hidden;
+        }
+
+        .container {
+            position: relative;
+            width: 100%;
+            padding: 40px 44px 44px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+
+        .bg-layer {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -2;
+            background:
+                radial-gradient(circle at 85% 10%, rgba(180, 140, 255, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 10% 90%, rgba(255, 93, 115, 0.10) 0%, transparent 45%),
+                linear-gradient(160deg, #12141d 0%, #0d0f16 70%);
+        }
+
+        .grid-deco {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image:
+                linear-gradient(var(--c-grid) 1px, transparent 1px),
+                linear-gradient(90deg, var(--c-grid) 1px, transparent 1px);
+            background-size: 36px 36px;
+            z-index: -1;
+            mask-image: radial-gradient(ellipse at 50% 30%, black 30%, transparent 85%);
+        }
+
+        /* ===== 头部 ===== */
+        .header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--c-line);
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .jp-badge {
+            width: 52px;
+            height: 52px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Oswald', sans-serif;
+            font-size: 30px;
+            font-weight: 700;
+            color: #fff;
+            background: linear-gradient(135deg, var(--c-accent) 0%, var(--c-accent2) 100%);
+            box-shadow: 0 6px 18px rgba(255, 93, 115, 0.35);
+        }
+
+        .header-title {
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: 1px;
+        }
+
+        .header-sub {
+            font-size: 15px;
+            color: var(--c-subtext);
+            margin-top: 2px;
+        }
+
+        .header-uid {
+            font-family: 'Oswald', monospace;
+            font-size: 18px;
+            color: var(--c-subtext);
+            letter-spacing: 0.5px;
+        }
+
+        /* ===== 玩家信息 ===== */
+        .player-row {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .avatar-box {
+            width: 92px;
+            height: 92px;
+            flex-shrink: 0;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(255,93,115,0.25), rgba(180,140,255,0.25));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 44px;
+            font-weight: 800;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.18);
+            text-shadow: 0 2px 8px rgba(0,0,0,0.4);
+        }
+
+        .player-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .player-name {
+            font-size: 40px;
+            font-weight: 800;
+            line-height: 1.15;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .player-tags {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+            align-items: center;
+        }
+
+        .tag {
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 14px;
+            font-weight: 700;
+            background: rgba(255, 255, 255, 0.08);
+            color: #dfe2ee;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .tag-lv {
+            background: linear-gradient(135deg, rgba(255,93,115,0.28), rgba(180,140,255,0.28));
+            color: #fff;
+            border-color: rgba(255,93,115,0.4);
+        }
+
+        .tag-jp {
+            background: rgba(180, 140, 255, 0.16);
+            color: #cbb2ff;
+            border-color: rgba(180, 140, 255, 0.35);
+        }
+
+        .player-resume {
+            margin-top: 10px;
+            font-size: 14px;
+            color: var(--c-subtext);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* ===== 理智 ===== */
+        .ap-section {
+            background: var(--c-card);
+            border: 1px solid var(--c-line);
+            border-radius: 16px;
+            padding: 18px 22px;
+        }
+
+        .ap-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 12px;
+        }
+
+        .ap-label {
+            font-size: 15px;
+            color: var(--c-subtext);
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .ap-num {
+            font-family: 'Oswald', sans-serif;
+            font-size: 30px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .ap-num small {
+            font-size: 16px;
+            color: var(--c-subtext);
+        }
+
+        .ap-bar {
+            height: 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.07);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .ap-fill {
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--c-accent) 0%, #ffb199 60%, var(--c-accent2) 100%);
+            transition: width 0.3s;
+        }
+
+        .ap-sub {
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--c-subtext);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* ===== 资源网格 ===== */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .cell {
+            background: var(--c-card);
+            border: 1px solid var(--c-line);
+            border-radius: 14px;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .cell-icon {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+        }
+
+        .cell-meta { min-width: 0; }
+
+        .cell-name {
+            font-size: 12px;
+            color: var(--c-subtext);
+            white-space: nowrap;
+        }
+
+        .cell-val {
+            font-family: 'Oswald', sans-serif;
+            font-size: 21px;
+            font-weight: 700;
+            line-height: 1.15;
+            white-space: nowrap;
+        }
+
+        .ic-diamond { background: linear-gradient(135deg, #5aa9ff, #2d6fd8); }
+        .ic-orundum { background: linear-gradient(135deg, #ffd15a, #e89b26); }
+        .ic-lmb     { background: linear-gradient(135deg, #ffb15a, #d97a1f); }
+        .ic-gacha   { background: linear-gradient(135deg, #7de0a5, #2fa86b); }
+        .ic-gacha10 { background: linear-gradient(135deg, #9ad8ff, #2f8fd8); }
+        .ic-hgg     { background: linear-gradient(135deg, #ffd75a, #e8a826); }
+        .ic-lgg     { background: linear-gradient(135deg, #8fe0a8, #3aa86b); }
+        .ic-social  { background: linear-gradient(135deg, #c9a6ff, #8a5ae8); }
+        .ic-char    { background: linear-gradient(135deg, #ff8a9a, #d84a66); }
+
+        /* ===== 页脚 ===== */
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 14px;
+            border-top: 1px solid var(--c-line);
+            font-size: 13px;
+            color: var(--c-subtext);
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-layer"></div>
+    <div class="grid-deco"></div>
+
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <div class="header-left">
+                <div class="jp-badge">JP</div>
+                <div>
+                    <div class="header-title">明日方舟 · 日服</div>
+                    <div class="header-sub">Arknights Yostar JP &nbsp;·&nbsp; {{ serverName }}</div>
+                </div>
+            </div>
+            <div class="header-uid">UID {{ uid }}</div>
+        </div>
+
+        <!-- 玩家信息 -->
+        <div class="player-row">
+            <div class="avatar-box">{{ nickname[:1] }}</div>
+            <div class="player-info">
+                <div class="player-name">{{ nickname }}{% if nickNumber %} <span style="font-size:20px;color:#9aa0b4;">#{{ nickNumber }}</span>{% endif %}</div>
+                <div class="player-tags">
+                    <span class="tag tag-lv">Lv.{{ level }}</span>
+                    <span class="tag tag-jp">日服</span>
+                    <span class="tag">干员 {{ fmt(charCount) }}</span>
+                    <span class="tag">注册 {{ registerDate }}</span>
+                </div>
+                {% if resume %}
+                <div class="player-resume">{{ resume }}</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 理智 -->
+        <div class="ap-section">
+            <div class="ap-head">
+                <span class="ap-label">理智 · SANITY</span>
+                <span class="ap-num">{{ apCurrent }} <small>/ {{ apMax }}</small></span>
+            </div>
+            <div class="ap-bar">
+                <div class="ap-fill" style="width: {{ apPct }}%;"></div>
+            </div>
+            <div class="ap-sub">
+                <span>回满还需：{{ apRemain }}</span>
+                <span>经验 {{ fmt(exp) }}</span>
+            </div>
+        </div>
+
+        <!-- 资源 -->
+        <div class="grid">
+            <div class="cell">
+                <div class="cell-icon ic-diamond">石</div>
+                <div class="cell-meta"><div class="cell-name">源石</div><div class="cell-val">{{ fmt(diamond) }}</div></div>
+            </div>
+            <div class="cell">
+                <div class="cell-icon ic-orundum">玉</div>
+                <div class="cell-meta"><div class="cell-name">合成玉</div><div class="cell-val">{{ fmt(orundum) }}</div></div>
+            </div>
+            <div class="cell">
+                <div class="cell-icon ic-lmb">钱</div>
+                <div class="cell-meta"><div class="cell-name">龙门币</div><div class="cell-val">{{ fmt(lmb) }}</div></div>
+            </div>
+            <div class="cell">
+                <div class="cell-icon ic-gacha">单</div>
+                <div class="cell-meta"><div class="cell-name">寻访凭证</div><div class="cell-val">{{ fmt(gacha) }}</div></div>
+            </div>
+            <div class="cell">
+                <div class="cell-icon ic-gacha10">十</div>
+                <div class="cell-meta"><div class="cell-name">十连凭证</div><div class="cell-val">{{ fmt(gacha10) }}</div></div>
+            </div>
+            <div class="cell">
+                <div class="cell-icon ic-hgg">黄</div>
+                <div class="cell-meta"><div class="cell-name">高级凭证</div><div class="cell-val">{{ fmt(hgg) }}</div></div>
+            </div>
+            <div class="cell">
+                <div class="cell-icon ic-lgg">绿</div>
+                <div class="cell-meta"><div class="cell-name">资质凭证</div><div class="cell-val">{{ fmt(lgg) }}</div></div>
+            </div>
+            <div class="cell">
+                <div class="cell-icon ic-social">信</div>
+                <div class="cell-meta"><div class="cell-name">信用</div><div class="cell-val">{{ fmt(social) }}</div></div>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <div class="footer">
+            <span>XArknightsUID · 日服数据</span>
+            <span>最近上线 {{ lastOnline }}</span>
+        </div>
+    </div>
+</body>
+</html>

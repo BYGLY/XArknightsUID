@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#05080c;font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;color:#eaf4f2}
+.container{width:720px;padding:24px 26px 20px;
+  background:radial-gradient(760px 360px at 10% -8%, rgba(70,190,210,.18), transparent 62%),
+             linear-gradient(180deg,#0c151b 0%,#06090d 100%)}
+.t1{font-size:24px;font-weight:800;
+  background:linear-gradient(100deg,#fff,#a9f6e2 60%,#8fa8ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin-top:6px;font-size:13px;color:#7f9a97}
+.list{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:11px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.09)}
+.num{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:14px;color:#06121a;background:linear-gradient(120deg,#9dfbe1,#67dcff)}
+.nm{font-size:15px;color:#e6f5f1}
+.pic{width:34px;height:34px;object-fit:contain;border-radius:7px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10)}
+.foot{margin-top:16px;font-size:11.5px;color:#4f6b67}
+</style></head><body>
+<div class="container">
+  <div class="t1">{{ title }}</div>
+  <div class="sub">关键词「{{ keyword }}」匹配到 {{ items|length }} 个结果，{{ ttl }} 秒内回复序号</div>
+  <div class="list">
+    {% for it in items %}
+    <div class="item"><span class="num">{{ loop.index }}</span>{% if icons and icons.get(it) %}<img class="pic" src="{{ icons[it] }}">{% endif %}<span class="nm">{{ it }}</span></div>
+    {% endfor %}
+  </div>
+  <div class="foot">Power by GsCore &amp; Created By XArknightsUID</div>
+</div>
+</body></html>

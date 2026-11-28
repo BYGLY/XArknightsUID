@@ -1,12 +1,10 @@
-"""明日方舟日服（Yostar JP）命令：登录 / 绑定 / 退出
+"""明日方舟日服（Yostar JP）命令：登录 / 绑定 / 查看 / 退出
 
 命令前缀均为 ark（不带「方舟」二字）：
-    ark日服登录 <邮箱>               游戏验证码登录（自动保存游戏 token，恢复卡片/每日）
-    ark日服抽卡登录 <邮箱>           网页滑块登录（保存抽卡记录会话 YSSID，ark抽卡 用）
+    ark日服登录 <邮箱>               邮箱验证码登录（自动存 token）
     ark日服绑定 <yostar_uid> <yostar_token>   直接绑定已有 token
+    ark日服 / ark日服查看            查看日服玩家数据卡片
     ark日服退出                     解除日服绑定
-
-数据卡片渲染统一走「ark卡片」（国服同款样式，服务器标记为日服）。
 """
 import re
 
@@ -16,10 +14,11 @@ from gsuid_core.models import Event
 from gsuid_core.sv import SV
 
 from ..utils.database.models import ArknightsJpBind
+from .draw_jp_card import draw_jp_card
 
 sv_jp_login = SV("ark日服登录", priority=5)
-sv_jp_gacha_login = SV("ark日服抽卡登录", priority=5)
 sv_jp_bind = SV("ark日服绑定", priority=5)
+sv_jp_view = SV("ark日服", priority=5)
 sv_jp_logout = SV("ark日服退出", priority=5)
 
 _EMAIL_RE = re.compile(r"^[\w.+-]+@[\w-]+(\.[\w-]+)+$")
@@ -42,65 +41,8 @@ async def _login_and_fetch(yostar_uid: str, yostar_token: str):
     return raw, None
 
 
-async def _save_bind(
-    user_id: str,
-    bot_id: str,
-    yostar_uid: str,
-    yostar_token: str,
-    raw: dict,
-    yssid: str | None = None,
-    yssid_sig: str | None = None,
-    portal_email: str | None = None,
-) -> str:
-    """保存/更新日服游戏绑定，返回展示消息（不覆盖已存在的抽卡会话）"""
-    user = raw.get("user", {}) or {}
-    status = user.get("status", {}) or {}
-    nickname = status.get("nickName") or "未知博士"
-    uid = status.get("uid") or ""
-    level = int(status.get("level", 0) or 0)
-
-    old = await ArknightsJpBind.get_data_by_user(user_id, bot_id)
-    if old:
-        fields = dict(
-            uid=uid,
-            yostar_uid=yostar_uid,
-            yostar_token=yostar_token,
-            nickname=nickname,
-            level=level,
-        )
-        if yssid:
-            fields.update(
-                yssid=yssid,
-                yssid_sig=yssid_sig,
-                portal_email=portal_email,
-            )
-        await ArknightsJpBind.update_data(user_id, bot_id, **fields)
-    else:
-        await ArknightsJpBind.insert_data(
-            user_id,
-            bot_id,
-            uid=uid,
-            yostar_uid=yostar_uid,
-            yostar_token=yostar_token,
-            yssid=yssid,
-            yssid_sig=yssid_sig,
-            portal_email=portal_email,
-            nickname=nickname,
-            level=level,
-        )
-    logger.info(
-        f"[XArknightsUID·日服] 绑定成功: QQ={user_id} "
-        f"yostar_uid={yostar_uid} game_uid={uid} {nickname} portal={'有' if yssid else '无'}"
-    )
-    msg = f"日服绑定成功：{nickname} (UID {uid})，发送「ark卡片」查看数据卡片"
-    if yssid:
-        msg += "\n抽卡记录会话已保存，发送「ark抽卡」可查看抽卡记录"
-    return msg
-
-
 @sv_jp_login.on_prefix("日服登录", block=True)
 async def jp_login(bot: Bot, ev: Event):
-    """游戏验证码登录：换取 yostar_uid + yostar_token（卡片/每日用）"""
     from ..utils.api.jp import arkprts_available, get_token_from_code, send_email_code
 
     if not arkprts_available():
@@ -112,7 +54,7 @@ async def jp_login(bot: Bot, ev: Event):
             "请输入正确的邮箱格式，例如：ark日服登录 example@mail.com"
         )
 
-    # 1. 发送游戏验证码
+    # 1. 发送验证码
     try:
         await send_email_code(email)
     except Exception as e:
@@ -126,74 +68,53 @@ async def jp_login(bot: Bot, ev: Event):
     if code is None or not code.text.strip().isdigit():
         return await bot.send("已取消日服登录")
 
-    # 3. 验证码换游戏 token
+    # 3. 验证码换 token
     try:
         yostar_uid, yostar_token = await get_token_from_code(email, code.text.strip())
     except Exception as e:
         logger.error(f"[XArknightsUID·日服] 验证码校验失败: {e}")
         return await bot.send(f"验证码校验失败：{_err_msg(e)}")
 
-    # 4. 拉数据验证并保存
+    # 4. 拉数据验证并展示
     await bot.send("验证成功，正在拉取日服玩家数据…")
     raw, err = await _login_and_fetch(yostar_uid, yostar_token)
     if raw is None:
         return await bot.send(f"{err}\n如需重试请重新发送「ark日服登录 <邮箱>」")
 
-    msg = await _save_bind(ev.user_id, ev.bot_id, yostar_uid, yostar_token, raw)
-    return await bot.send(msg)
+    user = raw.get("user", {}) or {}
+    status = user.get("status", {}) or {}
+    nickname = status.get("nickName") or "未知博士"
+    uid = status.get("uid") or ""
+    level = int(status.get("level", 0) or 0)
 
-
-@sv_jp_gacha_login.on_prefix("日服抽卡登录", block=True)
-async def jp_gacha_login(bot: Bot, ev: Event):
-    """网页滑块登录：换取抽卡记录会话（YSSID/token，ark抽卡 用）"""
-    from ..utils.api.jp import portal_login
-
-    email = ev.text.strip().lower()
-    if not email or not _EMAIL_RE.match(email):
-        return await bot.send(
-            "请输入正确的邮箱格式，例如：ark日服抽卡登录 example@mail.com"
-        )
-
-    await bot.send(
-        "请完成日服账号中心网页登录（获取抽卡记录会话）：\n\n"
-        "👉 打开：https://account.yostar.co.jp/login\n\n"
-        f"1. 输入邮箱 {email}\n"
-        "2. 完成滑块验证（验证码将发送到该邮箱）\n"
-        "3. 把收到的验证码回复给我"
-    )
-
-    code = await bot.receive_resp("请回复网页验证码（取消请回复任意非数字内容）")
-    if code is None or not code.text.strip().isdigit():
-        return await bot.send("已取消日服抽卡登录")
-
-    try:
-        yssid, yssid_sig = await portal_login(email, code.text.strip())
-    except Exception as e:
-        logger.error(f"[XArknightsUID·日服] 网页登录失败: {e}")
-        return await bot.send(
-            f"网页登录失败：{_err_msg(e)}\n如需重试请重新发送「ark日服抽卡登录 <邮箱>」"
-        )
-
+    # 5. 存库（覆盖同用户旧绑定）
     old = await ArknightsJpBind.get_data_by_user(ev.user_id, ev.bot_id)
     if old:
         await ArknightsJpBind.update_data(
             ev.user_id,
             ev.bot_id,
-            yssid=yssid,
-            yssid_sig=yssid_sig,
-            portal_email=email,
+            uid=uid,
+            yostar_uid=yostar_uid,
+            yostar_token=yostar_token,
+            nickname=nickname,
+            level=level,
         )
     else:
         await ArknightsJpBind.insert_data(
             ev.user_id,
             ev.bot_id,
-            yssid=yssid,
-            yssid_sig=yssid_sig,
-            portal_email=email,
-            is_current=True,
+            uid=uid,
+            yostar_uid=yostar_uid,
+            yostar_token=yostar_token,
+            nickname=nickname,
+            level=level,
         )
-    logger.info(f"[XArknightsUID·日服] 抽卡记录会话已保存: QQ={ev.user_id}")
-    return await bot.send("抽卡记录会话已保存，发送「ark抽卡」可查看抽卡记录")
+    logger.info(
+        f"[XArknightsUID·日服] 绑定成功: QQ={ev.user_id} "
+        f"yostar_uid={yostar_uid} game_uid={uid} {nickname}"
+    )
+    im = await draw_jp_card(raw)
+    return await bot.send(im)
 
 
 @sv_jp_bind.on_prefix("日服绑定", block=True)
@@ -218,8 +139,75 @@ async def jp_bind(bot: Bot, ev: Event):
     if raw is None:
         return await bot.send(f"{err}\n凭证可能已失效，请重新获取后再绑定")
 
-    msg = await _save_bind(ev.user_id, ev.bot_id, yostar_uid, yostar_token, raw)
-    return await bot.send(msg)
+    user = raw.get("user", {}) or {}
+    status = user.get("status", {}) or {}
+    nickname = status.get("nickName") or "未知博士"
+    uid = status.get("uid") or ""
+    level = int(status.get("level", 0) or 0)
+
+    old = await ArknightsJpBind.get_data_by_user(ev.user_id, ev.bot_id)
+    if old:
+        await ArknightsJpBind.update_data(
+            ev.user_id,
+            ev.bot_id,
+            uid=uid,
+            yostar_uid=yostar_uid,
+            yostar_token=yostar_token,
+            nickname=nickname,
+            level=level,
+        )
+    else:
+        await ArknightsJpBind.insert_data(
+            ev.user_id,
+            ev.bot_id,
+            uid=uid,
+            yostar_uid=yostar_uid,
+            yostar_token=yostar_token,
+            nickname=nickname,
+            level=level,
+        )
+    logger.info(
+        f"[XArknightsUID·日服] 绑定成功: QQ={ev.user_id} "
+        f"yostar_uid={yostar_uid} game_uid={uid} {nickname}"
+    )
+    im = await draw_jp_card(raw)
+    return await bot.send(im)
+
+
+@sv_jp_view.on_command(("日服", "日服查看"), block=True)
+async def jp_view(bot: Bot, ev: Event):
+    from ..utils.api.jp import arkprts_available
+
+    if not arkprts_available():
+        return await bot.send("未安装 arkprts 库，请先执行：uv pip install arkprts")
+
+    bind = await ArknightsJpBind.get_data_by_user(ev.user_id, ev.bot_id)
+    if bind is None or not bind.yostar_uid or not bind.yostar_token:
+        return await bot.send(
+            "你还没有绑定日服账号。\n"
+            "请发送「ark日服登录 <邮箱>」进行邮箱验证码登录，"
+            "或发送「ark日服绑定 <yostar_uid> <yostar_token>」直接绑定。"
+        )
+
+    await bot.send("正在拉取日服玩家数据…")
+    raw, err = await _login_and_fetch(bind.yostar_uid, bind.yostar_token)
+    if raw is None:
+        return await bot.send(
+            f"{err}\ntoken 可能已失效，请重新发送「ark日服登录 <邮箱>」登录"
+        )
+
+    user = raw.get("user", {}) or {}
+    status = user.get("status", {}) or {}
+    nickname = status.get("nickName") or bind.nickname or "未知博士"
+    level = int(status.get("level", bind.level or 0) or 0)
+    uid = status.get("uid") or bind.uid or ""
+    if bind.nickname != nickname or bind.level != level or bind.uid != uid:
+        await ArknightsJpBind.update_data(
+            ev.user_id, ev.bot_id, uid=uid, nickname=nickname, level=level
+        )
+
+    im = await draw_jp_card(raw)
+    return await bot.send(im)
 
 
 @sv_jp_logout.on_command(("日服退出",), block=True)

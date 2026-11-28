@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#05080c;font-family:"Noto Sans CJK SC",sans-serif;color:#dfe9f2}
+.container{width:940px;padding:0 0 20px;
+  background:radial-gradient(900px 420px at 12% -10%, rgba(70,190,210,.20), transparent 62%),
+             radial-gradient(760px 380px at 92% 4%, rgba(140,120,255,.16), transparent 64%),
+             linear-gradient(180deg,#0c151b 0%,#06090d 100%)}
+.banner{width:100%;display:block;object-fit:cover}
+.head{padding:24px 34px 8px}
+.cat{font-size:12px;letter-spacing:.18em;color:#79e6c8;text-transform:uppercase}
+.ttl{margin-top:10px;font-size:30px;font-weight:800;line-height:1.35;
+  background:linear-gradient(100deg,#fff,#bfe6ff 60%,#9d8cff);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.meta{margin-top:10px;font-size:12px;color:#6f8f8b}
+.body{padding:16px 34px 6px;font-size:15.5px;line-height:1.95;color:#c8d8e4}
+.body img{max-width:100%;display:block;margin:14px auto;border-radius:10px}
+.body h1,.body h2,.body h3{margin:22px 0 10px;font-size:19px;color:#eaf7ff;font-weight:700}
+.body p{margin:10px 0}
+.body ul,.body ol{margin:10px 0 10px 22px}
+.body li{margin:5px 0}
+.body table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+.body th,.body td{border:1px solid rgba(255,255,255,.12);padding:8px 10px;text-align:left}
+.body th{background:rgba(255,255,255,.05);color:#a9f6e2}
+.body blockquote{margin:12px 0;padding:10px 14px;border-left:3px solid #59e6c0;
+  background:rgba(89,230,192,.07);color:#a8c4c0;border-radius:0 8px 8px 0}
+.body a{color:#7fe3ff;text-decoration:none}
+.foot{margin:18px 34px 0;display:flex;font-size:12px;color:#4f6b67}
+.foot .r{margin-left:auto}
+</style></head><body>
+<div class="container">
+  {% if banner %}<img class="banner" src="{{ banner }}">{% endif %}
+  <div class="head">
+    <div class="cat">明日方舟 · 官方公告</div>
+    <div class="ttl">{{ title }}</div>
+    <div class="meta">{{ time }}</div>
+  </div>
+  <div class="body">{{ content|safe }}</div>
+  <div class="foot"><span>Power by GsCore &amp; Created By XArknightsUID</span><span class="r">{{ generated }}</span></div>
+</div>
+</body></html>

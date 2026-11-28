@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #1b1f27; font-family: "Noto Sans CJK SC", "Source Han Sans CN", sans-serif; }
+  .container {
+    position: relative; width: 900px; height: 520px; overflow: hidden;
+    background: #232833; color: #e8e6e3;
+  }
+  .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .35; }
+  .shade {
+    position: absolute; inset: 0;
+    background: linear-gradient(100deg, rgba(20,23,30,.96) 38%, rgba(20,23,30,.35) 72%, rgba(20,23,30,.1) 100%);
+  }
+  .art {
+    position: absolute; right: -40px; bottom: 0; height: 540px; z-index: 1;
+    filter: drop-shadow(0 0 18px rgba(0,0,0,.55));
+  }
+  .bottom {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 170px; z-index: 2;
+    background: linear-gradient(to top, rgba(16,19,25,.94) 30%, rgba(16,19,25,0) 100%);
+  }
+  .info { position: absolute; left: 46px; top: 44px; width: 430px; }
+  .name { font-size: 44px; font-weight: 700; letter-spacing: 1px; line-height: 1.1; }
+  .sub { margin-top: 8px; font-size: 15px; color: #9aa4b2; letter-spacing: .5px; }
+  .lv {
+    display: inline-block; margin-left: 10px; padding: 2px 12px; border-radius: 4px;
+    font-size: 18px; font-weight: 600; color: #10141b;
+    background: linear-gradient(135deg, #ffd76e, #ffb020); vertical-align: 8px;
+  }
+  .resume {
+    margin-top: 20px; font-size: 15px; line-height: 1.6; color: #c7ccd6; font-style: italic;
+    border-left: 3px solid #ffb020; padding-left: 12px; max-width: 380px;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .stats { position: absolute; left: 46px; bottom: 34px; display: flex; gap: 14px; z-index: 3; }
+  .cell {
+    width: 116px; padding: 10px 12px; border-radius: 8px;
+    background: rgba(255,255,255,.055); border: 1px solid rgba(255,255,255,.07);
+  }
+  .k { font-size: 12px; color: #8b95a5; letter-spacing: 1px; }
+  .v { margin-top: 4px; font-size: 21px; font-weight: 700; color: #f2f4f8; }
+  .v small { font-size: 13px; font-weight: 500; color: #97a1b0; }
+  .foot { position: absolute; right: 26px; bottom: 10px; font-size: 11px; color: #5f6a7a; }
+</style>
+</head>
+<body>
+<div class="container">
+  {% if bg %}<img class="bg" src="{{ bg }}">{% endif %}
+  <div class="shade"></div>
+  {% if art %}<img class="art" src="{{ art }}">{% endif %}
+  <div class="bottom"></div>
+  <div class="info">
+    <div class="name">{{ name }}<span class="lv">Lv.{{ level }}</span></div>
+    <div class="sub">UID {{ uid }}{% if server %} · {{ server }}{% endif %}</div>
+    {% if resume %}<div class="resume">{{ resume }}</div>{% endif %}
+  </div>
+  <div class="stats">
+    <div class="cell"><div class="k">主线进度</div><div class="v">{{ main_stage }}</div></div>
+    <div class="cell"><div class="k">干员</div><div class="v">{{ char_cnt }}</div></div>
+    <div class="cell"><div class="k">时装</div><div class="v">{{ skin_cnt }}</div></div>
+    <div class="cell"><div class="k">家具</div><div class="v">{{ furniture_cnt }}</div></div>
+    <div class="cell"><div class="k">理智</div><div class="v">{{ ap_cur }}<small>/{{ ap_max }}</small></div></div>
+    <div class="cell"><div class="k">注册</div><div class="v" style="font-size:16px">{{ register }}</div></div>
+  </div>
+  <div class="foot">Power by GsCore &amp; Created By XArknightsUID</div>
+</div>
+</body>
+</html>
