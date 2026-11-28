@@ -124,6 +124,8 @@ def _clean(text: str) -> str:
 
 async def _fetch_prts_detail(name: str) -> dict | None:
     """实时解析 PRTS 藏品页（不缓存文字）"""
+    import re
+
     from bs4 import BeautifulSoup
 
     title = await _prts_title(name)
@@ -134,52 +136,77 @@ async def _fetch_prts_detail(name: str) -> dict | None:
         return None
     soup = BeautifulSoup(d["parse"]["text"], "lxml")
 
+    rows = soup.find_all("tr")
     desc = ""
-    ths = soup.find_all("th")
-    for th in ths:
-        if _clean(th.get_text()) == "描述":
-            td = th.find_next_sibling("td")
-            if td:
-                desc = _clean(td.get_text(" "))
-            break
-
-    themes: dict[str, dict] = {}
+    themes: list[dict] = []
     cur = None
-    for tr in soup.find_all("tr"):
+
+    def txt(cell) -> str:
+        return " ".join(cell.get_text(" ").split())
+
+    for i, tr in enumerate(rows):
         cells = tr.find_all(["th", "td"])
         if not cells:
             continue
-        head = _clean(cells[0].get_text(" "))
-        matched = next((t for t in THEMES if head.startswith(t)), None)
-        if matched:
-            badge = _clean(head[len(matched):]) or ""
-            cur = {"theme": matched, "badge": badge, "effect": "", "unlock": "", "note": "", "price": 0}
-            themes.setdefault(matched, cur)
-            # 同一行剩余单元格可能就是效果
-            rest = [_clean(c.get_text(" ")) for c in cells[1:]]
-            if rest and len(rest[0]) > 2:
-                cur["effect"] = rest[0]
+        first_txt = txt(cells[0])
+
+        # 描述行
+        if first_txt == "描述" or any(txt(c) == "描述" for c in cells):
+            nxt = rows[i + 1].find_all(["th", "td"]) if i + 1 < len(rows) else []
+            if nxt:
+                desc = txt(nxt[0])
             continue
+
+        # 主题起始行：th colspan 大，文本以主题名开头
+        matched = next((t for t in THEMES if first_txt.startswith(t)), None)
+        if cells[0].name == "th" and matched:
+            badge = first_txt[len(matched):].strip()
+            badge = re.sub(r"\[\s*展\s*开\s*\]", "", badge).strip()
+            cur = {"theme": matched, "badge": badge, "effect": "", "unlock": "", "note": "", "price": 0}
+            themes.append(cur)
+            continue
+
         if cur is None:
             continue
-        # 合并单元格场景：标签可能出现在任意单元格里
-        cells_txt = [_clean(c.get_text(" ")) for c in cells]
-        for i, txt in enumerate(cells_txt):
-            rest = cells_txt[i + 1:]
-            if txt.startswith("效果") and rest:
-                cur["effect"] = " ".join(rest).strip()
-            elif txt.startswith("解锁方式") and rest:
-                cur["unlock"] = " ".join(rest).strip()
-            elif txt.startswith("备注") and rest:
-                cur["note"] = " ".join(rest).strip()
-        if head.startswith("效果") and len(cells) > 1:
-            cur["effect"] = _clean(cells[1].get_text(" "))
-        elif head.startswith("解锁方式") and len(cells) > 1:
-            cur["unlock"] = _clean(cells[1].get_text(" "))
-        elif head.startswith("备注") and len(cells) > 1:
-            cur["note"] = _clean(cells[1].get_text(" "))
 
-    return {"title": title, "desc": desc, "themes": list(themes.values())}
+        row_text = " | ".join(txt(c) for c in cells)
+        m = re.search(r"行商售价\s*(\d+)", row_text)
+        if m:
+            cur["price"] = int(m.group(1))
+        for idx, c in enumerate(cells):
+            key = txt(c)
+            if key.startswith("效果"):
+                tail = key[len("效果"):].strip()
+                if tail:
+                    cur["effect"] = tail
+                elif idx + 1 < len(cells):
+                    cur["effect"] = txt(cells[idx + 1])
+                elif i + 1 < len(rows):
+                    nxt = rows[i + 1].find_all(["th", "td"])
+                    if nxt:
+                        cur["effect"] = txt(nxt[0])
+            elif key.startswith("解锁方式"):
+                if idx + 1 < len(cells) and txt(cells[idx + 1]):
+                    cur["unlock"] = txt(cells[idx + 1])
+                elif i + 1 < len(rows):
+                    nxt = rows[i + 1].find_all(["th", "td"])
+                    if nxt:
+                        cur["unlock"] = txt(nxt[0])
+            elif key.startswith("备注"):
+                if idx + 1 < len(cells):
+                    cur["note"] = txt(cells[idx + 1])
+
+    # 角标含义补全：行商售价存在 → 行商有售
+    for t in themes:
+        if "不在" in t["badge"]:
+            t["price"] = 0
+            continue
+        if t["price"] and "行商" not in t["badge"]:
+            t["badge"] = (t["badge"] + f" · 行商 {t['price']}").strip(" ·")
+        elif not t["price"] and "行商" not in t["badge"]:
+            t["badge"] = (t["badge"] + " · 不在诡意行商出售").strip(" ·")
+
+    return {"title": title, "desc": desc, "themes": themes}
 
 
 async def build_relic(name: str):
