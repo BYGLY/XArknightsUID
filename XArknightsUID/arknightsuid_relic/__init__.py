@@ -386,7 +386,10 @@ async def build_relic(name: str):
         "icon": icon,
         "stone_icon": _prts_file_url("集成战略_道具_源石锭.png"),
         "desc": (detail or {}).get("desc") or (local or {}).get("description") or "",
-        "badges": _badges(local) if local else [{"k": "藏品", "c": "NONE"}],
+        "badges": [{
+            "k": {"NONE": "普通", "RARE": "稀有", "SUPER_RARE": "罕见"}.get((detail or {}).get("rarity") or "NONE", "普通"),
+            "c": (detail or {}).get("rarity") or "NONE",
+        }],
         "themes": themes,
         "generated": time.strftime("%Y-%m-%d %H:%M"),
     }
