@@ -44,8 +44,7 @@ async def _fetch_items() -> dict[str, dict]:
     if "error" in data:
         return {}
     soup = BeautifulSoup(data["parse"]["text"], "lxml")
-    for el in soup.find_all(attrs={"style": re.compile(r"display\s*:\s*none")}):
-        el.decompose()
+    # 注意：不要删除 display:none 的 tooltip —— 获取方式就藏在这些 tooltip 里
 
     items: dict[str, dict] = {}
     cat = ""
