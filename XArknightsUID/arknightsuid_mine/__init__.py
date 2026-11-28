@@ -309,6 +309,8 @@ async def build_card(target: int, rates_trade, rates_factory, tier: str, stock: 
             op_avatars.append({"img": img, "label": f"贸易{st}"})
     total = r["total_h"]
     ctx = {
+        "uid": _META["uid"],
+        "server": _META["server"],
         "target": f"{target:,}",
         "op_count": f"{target / LMD_PER_OP_E2:.2f}",
         "orders": r["orders"],
@@ -457,6 +459,7 @@ async def _reverse(bot: Bot, hours: float, rest: str):
 
 @sv_mine.on_command(("挖矿",))
 async def calc_mine(bot: Bot, ev: Event):
+    await _refresh_meta(ev)
     text = (ev.text or "").strip()
     if not text:
         return await bot.send(HELP)

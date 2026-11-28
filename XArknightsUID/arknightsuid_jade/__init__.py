@@ -17,6 +17,30 @@ from ..arknightsuid_card.render_utils import render_html
 from ..utils.reverse_card import render_reverse
 from ..utils.liquid_glass import liquid_context
 
+_META = {"uid": "", "server": "官服"}
+
+
+async def _refresh_meta(ev) -> None:
+    from ..utils.ark_api import ark_skd_api
+    from ..utils.database.models import ArknightsBind, ArknightsUser
+
+    try:
+        uid = await ArknightsBind.get_uid_by_game(ev.user_id, ev.bot_id)
+    except Exception:
+        uid = None
+    _META["uid"] = uid or ""
+    _META["server"] = "官服"
+    if not uid:
+        return
+    try:
+        cred = await ArknightsUser.get_user_attr_by_uid(uid, "cred")
+        token = await ArknightsUser.get_user_attr_by_uid(uid, "token")
+        if cred and token:
+            _META["server"] = await ark_skd_api.get_binding_channel(cred, token) or "官服"
+    except Exception:
+        pass
+
+
 sv_jade = SV("ark搓玉", priority=3)
 
 TEMPLATE_PATH = Path(__file__).parent / "templates"
@@ -122,6 +146,8 @@ async def build_card(target: int, trade_rates: list[float], factory_rates: list[
 
     ctx = {
         "target": f"{target:,}",
+        "uid": _META["uid"],
+        "server": _META["server"],
         "actual_jade": f"{actual_jade:,}",
         "orders": orders,
         "shards": shards,
@@ -228,6 +254,7 @@ async def _reverse(bot: Bot, hours: float, rest: str):
 
 @sv_jade.on_command(("搓玉",))
 async def calc_jade(bot: Bot, ev: Event):
+    await _refresh_meta(ev)
     text = (ev.text or "").strip()
     if not text:
         return await bot.send(HELP)

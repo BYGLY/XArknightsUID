@@ -82,7 +82,10 @@
   .note { margin: 18px 34px 0; padding: 12px 18px; border-radius: 12px; font-size: 15px;
           color: #9fb0c6; background: rgba(255,255,255,.04); border: 1px dashed rgba(255,255,255,.14); line-height: 1.7; }
   .note b { color: #ffd489; font-weight: 700; }
-  .foot { padding: 18px 34px 0; font-size: 15px; color: #5f6a7a; text-align: right; }
+  .foot { padding: 18px 34px 0; font-size: 15px; color: #5f6a7a; display: flex; align-items: center; }
+  .foot .meta { font-size: 13px; color: #7f9a97; }
+  .foot .meta b { color: #a9f6e2; font-weight: 600; }
+  .foot .r { margin-left: auto; }
 </style>
 <style>{{ liquid_css|safe }}</style>
 </head>
@@ -162,7 +165,10 @@
     ※ 订单概率：{{ prob_text }}{% if op_names %}；特殊订单干员：{{ op_names }}{% endif %}；干员均为精二；特性 12 小时生效 / 12 小时失效轮换（效率不变）；已忽略订单满仓　<b>· 结果仅供参考</b>
   </div>
 
-  <div class="foot">Power by GsCore &amp; Created By XArknightsUID</div>
+  <div class="foot">
+    {% if uid %}<span class="meta">UID <b>{{ uid }}</b> · {{ server }}</span>{% endif %}
+    <span class="r">Power by GsCore &amp; Created By XArknightsUID</span>
+  </div>
 </div>
 <script>{{ liquid_js|safe }}</script>
 </body>
