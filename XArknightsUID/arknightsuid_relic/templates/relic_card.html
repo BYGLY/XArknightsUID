@@ -40,6 +40,8 @@
   .price-box img.stone { width: 48px; height: 48px; object-fit: contain;
                          filter: drop-shadow(0 2px 5px rgba(0,0,0,.45)); }
   .price-box b { font-family: "Glow Sans SC", "Noto Sans CJK SC", sans-serif; font-size: 21px; font-weight: 800; }
+  .price-box.noshop img.stone { opacity: .45; filter: grayscale(.4); }
+  .price-box.noshop b.x { color: #ff6b6b; font-size: 22px; line-height: 1; margin-top: 1px; }
   .price-low b { color: #b8c2cf; }
   .price-mid b { color: #ff9db0; }
   .price-high b { color: #ffd489; }
@@ -87,7 +89,7 @@
       <div class="theme-head">
         <span class="theme-name">{{ t.theme }}</span>
         {% for part in t.badges %}<span class="chip">{{ part }}</span>{% endfor %}
-        {% if t.show_price %}<span class="price-box price-{{ t.tier }}"><img class="stone" src="{{ stone_icon }}"><b>{{ t.price }}</b></span>{% endif %}
+        {% if not t.show_price and t.noshop %}<span class="price-box noshop"><img class="stone" src="{{ stone_icon }}"><b class="x">✕</b></span>{% elif t.show_price %}<span class="price-box price-{{ t.tier }}"><img class="stone" src="{{ stone_icon }}"><b>{{ t.price }}</b></span>{% endif %}
       </div>
       {% for f in t.fields %}<div class="row"><span class="k">{{ f.k }}</span><span class="v">{{ f.v_html|safe if f.v_html else f.v }}</span></div>{% endfor %}
     </div>

@@ -360,6 +360,7 @@ async def _fetch_prts_detail(name: str) -> dict | None:
         noshop = "不在诡意行商" in badge_txt
         p = t.get("price") or 0
         if noshop and t["theme"] != "沉沦者的黑流树海":
+            t["noshop"] = True
             t["show_price"] = False
             p = 0
         else:
@@ -426,6 +427,7 @@ async def build_relic(name: str):
             "fields": t.get("fields") or [],
             "price": int(t.get("price") or 0),
             "show_price": bool(t.get("show_price", int(t.get("price") or 0) > 0)),
+            "noshop": bool(t.get("noshop")),
             "tier": t.get("tier") or "low",
         })
 
