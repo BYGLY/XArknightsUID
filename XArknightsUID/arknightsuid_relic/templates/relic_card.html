@@ -58,6 +58,9 @@
           background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
           border-left: 3px solid rgba(157,251,225,.55); }
   .desc .v { font-size: 18.5px; line-height: 2.0; color: #dbe6f4; letter-spacing: .3px; }
+  .card .li { align-items: flex-start; }
+  .note-term { color: #e6eef8; font-weight: 700; }
+  .card .li .dot { flex: 0 0 10px; color: #ffd489; font-weight: 800; }
   .kw-hp-max { color: #4a8cff; font-weight: 700; }
   .kw-hp { color: #8fd2ff; font-weight: 700; }
   .kw-hope { color: #ffb066; font-weight: 700; }
@@ -106,7 +109,21 @@
   <div class="sec-title">备注</div>
   <div class="cards">
     <div class="card glass">
-      {% for n in notes %}<div class="row"><span class="v" style="flex:1">{{ n|safe }}</span></div>{% endfor %}
+      {% for n in notes %}
+        {% if n is mapping %}
+          {% if n.intro %}<div class="row"><span class="v" style="flex:1">{{ n.intro|safe }}</span></div>{% endif %}
+          {% for it in n.items %}<div class="row li"><span class="dot">·</span><span class="v">{{ it|safe }}</span></div>{% endfor %}
+        {% else %}
+          {% for line in n.split('\n') %}
+            {% set parts = line.split('：', 1) %}
+            {% if parts|length > 1 and parts[0]|length <= 14 %}
+              <div class="row li"><span class="dot">·</span><span class="v"><b class="note-term">{{ parts[0] }}：</b>{{ parts[1] }}</span></div>
+            {% else %}
+              <div class="row"><span class="v" style="flex:1">{{ line|safe }}</span></div>
+            {% endif %}
+          {% endfor %}
+        {% endif %}
+      {% endfor %}
     </div>
   </div>
   {% endif %}
