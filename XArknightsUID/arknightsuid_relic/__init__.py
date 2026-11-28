@@ -90,6 +90,17 @@ def _prts_file_url(fname: str) -> str:
     return f"https://media.prts.wiki/{md5[0]}/{md5[:2]}/{quote(fname)}"
 
 
+# 按上线时间（早→晚）排序
+THEME_BY_TIME = [
+    "刻俄柏的灰蕈迷境",
+    "傀影与猩红孤钻",
+    "水月与深蓝之树",
+    "探索者的银凇止境",
+    "萨卡兹的无终奇语",
+    "岁的界园志异",
+    "沉沦者的黑流树海",
+]
+
 THEMES = ("傀影与猩红孤钻", "水月与深蓝之树", "探索者的银凇止境",
           "萨卡兹的无终奇语", "岁的界园志异", "沉沦者的黑流树海", "刻俄柏的灰蕈迷境")
 API = "https://m.prts.wiki/api.php"
@@ -271,13 +282,9 @@ async def _fetch_prts_detail(name: str) -> dict | None:
             m = re.search(r"([^，；。]{4,40}?(?:\+\d+%|\-\d+%|\d+%))", t["effect"])
             t["effect"] = m.group(1) if m else ""
 
-    # 按 PRTS 肉鸽列表顺序排序
-    try:
-        order = await _fetch_theme_order()
-        rank = {n: i for i, n in enumerate(order)}
-        themes.sort(key=lambda x: rank.get(x["theme"], 99))
-    except Exception:
-        pass
+    # 按肉鸽上线时间排序
+    rank = {n: i for i, n in enumerate(THEME_BY_TIME)}
+    themes.sort(key=lambda x: rank.get(x["theme"], 99))
 
     # 角标含义补全：行商售价存在 → 行商有售
     for t in themes:

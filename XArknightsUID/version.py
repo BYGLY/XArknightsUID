@@ -7,7 +7,7 @@ import json
 
 from gsuid_core.logger import logger
 
-XArknightsUID_version = "1.56.1"
+XArknightsUID_version = "1.57.0"
 
 _DEFAULT_CLIENT_VERSION = "2.7.71"
 _DEFAULT_RES_VERSION = "26-09-22-07-47-20_6c71fa"
