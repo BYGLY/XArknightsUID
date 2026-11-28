@@ -67,6 +67,14 @@ async def _fetch_items() -> dict[str, dict]:
         m = re.match(r"(\S+?)(?:\s+|$)", head)
         name = m.group(1) if m else head
         obtain = head[len(name):].strip()
+        # 角标（tooltip）逐个收集，作为「获取方式」方框
+        obtain_parts: list[str] = []
+        for tip in ths[1].select("span[data-trigger]"):
+            t = " ".join(tip.get_text(" ").split())
+            if t and t not in obtain_parts:
+                obtain_parts.append(t)
+        if obtain and obtain not in obtain_parts and len(obtain_parts) == 0:
+            obtain_parts.append(obtain)
         if not name or len(name) > 12:
             continue
         # 图标
@@ -149,6 +157,24 @@ async def _fetch_items() -> dict[str, dict]:
                         else:
                             notes.append(val)
 
+        prices: list[dict] = []
+        for td in node.find_all("td"):
+            for tip in td.select("span.mc-tooltips"):
+                label = ""
+                for t in tip.select("span[data-trigger]"):
+                    lt = " ".join(t.get_text(" ").split())
+                    if lt in ("购入所需价格", "基础估价", "售价", "估价", "价格"):
+                        label = lt
+                        break
+                if not label:
+                    continue
+                vis = tip.find("span")
+                num = "".join(ch for ch in (vis.get_text(" ") if vis else "") if ch.isdigit())
+                if num and not any(x["k"] == label for x in prices):
+                    prices.append({"k": label, "v": int(num)})
+        if not prices and price:
+            prices.append({"k": "售价", "v": price})
+
         if not price:
             for tr in rows[1:5]:
                 for td in tr.find_all("td"):
@@ -161,15 +187,21 @@ async def _fetch_items() -> dict[str, dict]:
 
         fields = []
         if obtain:
-            fields.append({"k": "获取方式", "v": _colorize(obtain)})
-        if effect:
-            fields.append({"k": "效果", "v": _colorize(effect)})
+            import html as _html
+
+            chips = " ".join(
+                f'<span class="chip">{_html.escape(x)}</span>'
+                for x in dict.fromkeys(obtain_parts)
+            )
+            fields.insert(0, {"k": "获取方式", "v": chips})
+
         if desc:
             fields.append({"k": "描述", "v": _colorize(desc)})
         if notes:
             fields.append({"k": "备注", "v": _colorize("\n".join(dict.fromkeys(notes)))})
 
-        items[name] = {"name": name, "cat": cat, "icon": icon, "fields": fields, "price": price}
+        items[name] = {"name": name, "cat": cat, "icon": icon, "fields": fields,
+                       "effect": effect, "desc2": "", "price": price, "prices": prices}
     return items
 
 
@@ -180,6 +212,8 @@ async def build_craft(name: str, item: dict) -> bytes:
         "icon": item.get("icon") or "",
         "fields": item.get("fields") or [],
         "price": item.get("price") or 0,
+        "prices": item.get("prices") or [],
+        "effect": _colorize(item.get("effect") or ""),
         "stone_icon": "https://media.prts.wiki/a/a9/"
                       "%E9%9B%86%E6%88%90%E6%88%98%E7%95%A5_%E9%81%93%E5%85%B7_%E6%BA%90%E7%9F%B3%E9%94%AD.png",
         "generated": time.strftime("%Y-%m-%d %H:%M"),

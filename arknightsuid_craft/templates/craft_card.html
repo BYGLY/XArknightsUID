@@ -15,7 +15,10 @@
   .head .t1 { font-size: 20px; color: #9fb0c6; letter-spacing: 2px; }
   .head .t2 { margin-top: 6px; font-size: 42px; font-weight: 800; letter-spacing: 1px;
     font-family: "Glow Sans SC", "Noto Sans CJK SC", sans-serif; }
-  .head .right { margin-left: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .head .right { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .head .right .prow { display: flex; align-items: baseline; gap: 6px; }
+  .head .right .prow.appraise img { filter: grayscale(.85) brightness(.75); opacity: .8; }
+  .head .right .prow.appraise b { color: #b8c2cf; }
   .head .right img { width: 48px; height: 48px; object-fit: contain; }
   .head .right b { color: #ffd489; font-size: 22px; font-family: "Glow Sans SC", sans-serif; }
   .sec-title { padding: 22px 34px 10px; font-size: 19px; color: #a9b8cb; letter-spacing: 2px; }
@@ -25,6 +28,9 @@
   .card .row + .row { margin-top: 8px; }
   .card .k { flex: 0 0 78px; white-space: nowrap; color: #93a3b8; }
   .card .v { flex: 1; }
+  .chip { display: inline-block; padding: 4px 10px; margin: 2px 6px 2px 0; border-radius: 9px;
+          font-size: 15px; color: #d7e3f2; background: rgba(255,255,255,.06);
+          border: 1px solid rgba(255,255,255,.12); vertical-align: middle; }
   .foot { padding: 22px 34px 0; display: flex; font-size: 12px; color: #5f6f84; }
   .foot .r { margin-left: auto; }
 </style></head><body>
@@ -35,7 +41,11 @@
       <div class="t1">引擎配件 · {{ cat }}</div>
       <div class="t2">{{ name }}</div>
     </div>
-    {% if price %}<div class="right"><img src="{{ stone_icon }}"><b>{{ price }}</b></div>{% endif %}
+    <div class="right">
+      {% for p in prices %}
+      <div class="prow{% if '估价' in p.k %} appraise{% endif %}"><img src="{{ stone_icon }}"><b>{{ p.v }}</b></div>
+      {% endfor %}
+    </div>
   </div>
 
   {% if fields %}
@@ -44,6 +54,13 @@
     <div class="card glass">
       {% for f in fields %}<div class="row"><span class="k">{{ f.k }}</span><span class="v">{{ f.v|safe }}</span></div>{% endfor %}
     </div>
+  </div>
+  {% endif %}
+
+  {% if effect %}
+  <div class="sec-title">效果</div>
+  <div class="cards">
+    <div class="card glass"><div class="v" style="font-size:18px;line-height:1.9">{{ effect|safe }}</div></div>
   </div>
   {% endif %}
 
