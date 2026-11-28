@@ -132,3 +132,16 @@ async def announce(bot, raw: str, resolved: str):
     raw = (raw or "").strip()
     if raw and resolved and raw != resolved:
         await bot.send(f"「{raw}」→「{resolved}」")
+
+
+def has_any_pending(ev) -> bool:
+    prefix = f"{ev.user_id}:{ev.bot_id}:"
+    now = time.time()
+    for k, item in list(PENDING.items()):
+        if not k.startswith(prefix):
+            continue
+        if now - item["ts"] > TTL:
+            PENDING.pop(k, None)
+            continue
+        return True
+    return False
