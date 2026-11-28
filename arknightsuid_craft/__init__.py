@@ -248,6 +248,18 @@ async def build_craft(name: str, item: dict) -> bytes:
     return await render_html(TEMPLATE_DIR, "craft_card.html", ctx)
 
 
+async def _send_selected(bot: Bot, ev: Event):
+    """给 arknightsuid_pick 调用的选择回调：ev.text 已是配件名"""
+    name = (ev.text or "").strip()
+    if not name:
+        return
+    items = await _fetch_items()
+    item = items.get(name)
+    if not item:
+        return await bot.send(f"没有找到配件「{name}」")
+    await bot.send(await build_craft(name, item))
+
+
 @sv_ark_craft.on_command(("加工品", "自然物", "概念体", "配件", "零件"))
 async def send_craft(bot: Bot, ev: Event):
     raw = (ev.text or "").strip()

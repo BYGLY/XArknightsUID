@@ -14,6 +14,7 @@ TARGETS = {
     "myop": ("..arknightsuid_myop", "send_myop"),
     "relic": ("..arknightsuid_relic", "send_relic"),
     "item": ("..arknightsuid_item", "_send_selected"),
+    "craft": ("..arknightsuid_craft", "_send_selected"),
 }
 
 
