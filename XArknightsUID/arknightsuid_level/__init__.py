@@ -117,8 +117,17 @@ async def build_level(uid: str, player_info, channel: str, nick: str) -> bytes |
                 "avatar": await get_char_avatar_b64(c.charId, session, name_of(c.charId)),
             })
 
+    avatar_url = ""
+    try:
+        avatar_url = ((player_info.status.avatar.url) if player_info.status and player_info.status.avatar else "") or ""
+    except Exception:
+        avatar_url = ""
+    player_level = int(getattr(player_info.status, "level", 0) or 0) if getattr(player_info, "status", None) else 0
+
     ctx = {
         "uid": uid,
+        "avatar_url": avatar_url,
+        "player_level": player_level,
         "nick": nick,
         "server": channel,
         "owned": len(chars),

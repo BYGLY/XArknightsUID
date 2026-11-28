@@ -7,7 +7,20 @@ body{background:#05080c;font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;
   background:radial-gradient(900px 420px at 8% -8%, rgba(70,190,210,.20), transparent 62%),
              radial-gradient(760px 380px at 96% 0%, rgba(140,120,255,.16), transparent 64%),
              linear-gradient(180deg,#0c151b 0%,#06090d 100%)}
-.head{display:flex;align-items:flex-end;gap:14px}
+.header-section{display:flex;align-items:center;gap:16px;padding:16px 18px;border-radius:16px;
+  background:linear-gradient(120deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  border:1px solid rgba(255,255,255,.10)}
+.avatar-box{width:96px;height:96px;border-radius:16px;overflow:hidden;flex:0 0 96px;
+  border:2px solid rgba(157,251,225,.35);box-shadow:0 0 18px -6px rgba(103,220,255,.55)}
+.avatar-box img{width:100%;height:100%;object-fit:cover;display:block}
+.user-info{display:flex;flex-direction:column;gap:7px}
+.user-name{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:800;color:#f2fbff}
+.uid-tag{font-size:12.5px;padding:3px 9px;border-radius:7px;color:#cfe9e4;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12)}
+.channel-tag{font-size:12.5px;padding:3px 9px;border-radius:7px;color:#0a1a16;font-weight:700;
+  background:linear-gradient(120deg,#9dfbe1,#67dcff)}
+.user-sub{font-size:13px;color:#8fa7a3}
+.head{display:none}
 .t1{font-size:34px;font-weight:800;letter-spacing:.04em;
   background:linear-gradient(100deg,#fff,#a9f6e2 55%,#8fa8ff);
   -webkit-background-clip:text;background-clip:text;color:transparent}
@@ -56,11 +69,18 @@ body{background:#05080c;font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;
 .foot .r{margin-left:auto}
 </style></head><body>
 <div class="container">
-  <div class="head">
-    <div class="t1">练度</div>
-    <div class="who">
-      <b>{{ nick }}</b>{% if server %}<span class="badge">{{ server }}</span>{% endif %}<br>
-      UID {{ uid }}
+  <div class="header-section">
+    <div class="avatar-box">
+      {% if avatar_url %}<img src="{{ avatar_url }}">{% else %}<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:#666;">?</div>{% endif %}
+    </div>
+    <div class="user-info">
+      <div class="user-name">
+        Dr.{{ nick }}
+        <span class="uid-tag">UID {{ uid }}</span>
+        {% if server %}<span class="channel-tag">{{ server }}</span>{% endif %}
+      </div>
+      <div class="user-sub">博士等级 {{ player_level }} · 收集 {{ owned }}/{{ total_chars }} · 时装 {{ skins }}/{{ total_skins }}</div>
+      <div class="user-sub">练度总览 · {{ generated }}</div>
     </div>
   </div>
 

@@ -21,7 +21,7 @@ THEME_CN = {
     "rogue_4": "萨卡兹的无终奇语",
     "rogue_5": "界园",
 }
-RARITY_CN = {"RARE": "稀有", "SUPER_RARE": "超级稀有", "NONE": "普通"}
+RARITY_CN = {"RARE": "稀有", "SUPER_RARE": "罕见", "NONE": "普通"}
 TYPE_CN = {
     "HP": "目标生命", "GOLD": "源石锭", "EXP": "经验值", "SHIELD": "护盾",
     "RECRUIT_TICKET": "招募券", "UPGRADE_TICKET": "进阶券", "SQUAD_CAPACITY": "编队上限",
@@ -84,6 +84,14 @@ def _badges(r: dict) -> list[dict]:
     return out
 
 
+def _prts_file_url(fname: str) -> str:
+    import hashlib
+    from urllib.parse import quote
+
+    md5 = hashlib.md5(fname.encode("utf-8")).hexdigest()
+    return f"https://media.prts.wiki/{md5[0]}/{md5[:2]}/{quote(fname)}"
+
+
 async def build_relic(name: str):
     relics = _all_relics()
     exact = [r for r in relics if r["name"] == name]
@@ -110,6 +118,7 @@ async def build_relic(name: str):
     ctx = {
         "name": rel_name,
         "icon": icon,
+        "stone_icon": _prts_file_url("道具_源石锭.png"),
         "desc": first.get("description") or "",
         "badges": _badges(first),
         "themes": [
@@ -119,6 +128,8 @@ async def build_relic(name: str):
                 "obtain": g.get("obtain") or "",
                 "unlock": g.get("unlock") or "",
                 "value": g.get("value") or 0,
+                "shop": "行商有售" if (g.get("value") or 0) > 0 else "不在诡意行商出售",
+                "stone": f"https://torappu.prts.wiki/assets/roguelike_topic_itempic/rogue_{g['topic'].split('_')[-1]}_gold.png",
             }
             for g in group
         ],
