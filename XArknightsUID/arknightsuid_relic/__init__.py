@@ -192,6 +192,26 @@ async def _fetch_prts_detail(name: str) -> dict | None:
     # 角标分隔：这些前缀开始新的一条角标/说明
     BADGE_SPLIT = re.compile(r"(?=不可于)|(?=不在)|(?=一次性)|(?=可计数)|(?=仅在)|(?=可能有)|(?=有概率)|(?=【内容拓展)")
 
+    def badges_from_th(th) -> tuple[str, list[str]]:
+        """返回 (主题名, 角标列表)：按 span.multi-relic-theme-badge 逐个解析"""
+        name_el = th.select_one("span.multi-relic-theme-name")
+        theme_name = " ".join(name_el.get_text(" ").split()) if name_el else ""
+        if not theme_name:
+            theme_name = " ".join(th.get_text(" ").split())
+            for t in THEMES:
+                if theme_name.startswith(t):
+                    theme_name = t
+                    break
+        outs: list[str] = []
+        for tag in th.select("span.mc-tooltips"):
+            tip = tag.select_one("span[data-trigger]")
+            vis = tag.select_one("span:not([data-trigger])")
+            txt = " ".join(((tip or tag).get_text(" ")).split())
+            txt = re.sub(r"\[\s*展\s*开\s*\]|显示算法", "", txt).strip()
+            if txt and txt not in outs:
+                outs.append(txt)
+        return theme_name, outs
+
     def split_badges(text: str) -> list[str]:
         out = []
         for part in BADGE_SPLIT.split(text or ""):
@@ -231,10 +251,17 @@ async def _fetch_prts_detail(name: str) -> dict | None:
             continue
 
         # 主题起始
-        matched = next((t for t in THEMES if head.startswith(t)), None)
+        name_el0 = c0.select_one("span.multi-relic-theme-name") if c0.name == "th" else None
+        matched = None
+        if name_el0:
+            nm = " ".join(name_el0.get_text(" ").split())
+            matched = next((t for t in THEMES if t in nm or nm in t), None)
+        if matched is None:
+            matched = next((t for t in THEMES if head.startswith(t)), None)
         if c0.name == "th" and matched:
-            rest = head[len(matched):].strip()
-            cur = {"theme": matched, "badges": split_badges(rest), "fields": [], "price": 0}
+            tname, blist = badges_from_th(c0)
+            matched = tname if tname in THEMES else matched
+            cur = {"theme": matched, "badges": blist or split_badges(head[len(matched):].strip()), "fields": [], "price": 0}
             themes.append(cur)
             # 行商售价在后续行的 td 里
             for j in (i, i + 1, i + 2):
