@@ -172,6 +172,17 @@ async def _prts_relic_names() -> list[str]:
     return list(dict.fromkeys(names))
 
 
+def _colorize(text: str) -> str:
+    """HTML 转义后给关键词上色：目标生命上限 浅蓝，希望 橙色"""
+    import html as _html
+
+    t = _html.escape(text or "")
+    t = t.replace("目标生命上限", '<b class="kw-life">目标生命上限</b>')
+    t = t.replace("生命上限", '<b class="kw-life">生命上限</b>') if "kw-life" not in t else t
+    t = t.replace("希望", '<b class="kw-hope">希望</b>')
+    return t
+
+
 async def _fetch_prts_detail(name: str) -> dict | None:
     """实时解析 PRTS 藏品页：描述 + 各主题的全部字段与角标（不缓存文字）"""
     import re
@@ -223,6 +234,7 @@ async def _fetch_prts_detail(name: str) -> dict | None:
     rows = soup.find_all("tr")
     desc = ""
     icon = ""
+    notes: list[str] = []
     themes: list[dict] = []
     cur = None
     i = 0
@@ -307,8 +319,18 @@ async def _fetch_prts_detail(name: str) -> dict | None:
                 value = ""
             if value and re.search(r"\+\d+%", value):
                 value += "（直接加算）"
-            if value and label and label not in [f["k"] for f in cur["fields"]]:
-                cur["fields"].append({"k": label, "v": value})
+            if label == "备注" and value:
+                # 页面末尾的备注属于全局，不并入最后一个主题
+                import re as _re
+
+                colored = _colorize(value)
+                parts = _re.split(r"(?=(?:" + "|".join(THEMES) + r")\s*[：:])", colored)
+                for part in parts:
+                    part = part.strip()
+                    if part and part not in notes:
+                        notes.append(part)
+            elif value and label and label not in [f["k"] for f in cur["fields"]]:
+                cur["fields"].append({"k": label, "v": value, "v_html": _colorize(value)})
         i += 1
 
     # 稀有度：PRTS 分类 or 售价档位
@@ -346,7 +368,7 @@ async def _fetch_prts_detail(name: str) -> dict | None:
         t["price"] = p
         t["tier"] = "low" if p < 10 else ("mid" if p < 15 else "high")
 
-    return {"title": title, "desc": desc, "themes": themes, "icon": icon, "rarity": rarity}
+    return {"title": title, "desc": desc, "themes": themes, "icon": icon, "rarity": rarity, "notes": notes}
 
 
 async def _relic_icons_for(names: list[str]) -> dict:
@@ -434,6 +456,7 @@ async def build_relic(name: str):
             "c": (detail or {}).get("rarity") or "NONE",
         }],
         "themes": themes,
+        "notes": (detail or {}).get("notes") or [],
         "generated": time.strftime("%Y-%m-%d %H:%M"),
     }
     return await render_html(TEMPLATE_DIR, "relic_card.html", ctx)

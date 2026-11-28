@@ -56,6 +56,8 @@
           background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
           border-left: 3px solid rgba(157,251,225,.55); }
   .desc .v { font-size: 18.5px; line-height: 2.0; color: #dbe6f4; letter-spacing: .3px; }
+  .kw-life { color: #8fd2ff; font-weight: 700; }
+  .kw-hope { color: #ffb066; font-weight: 700; }
   .foot { padding: 24px 34px 0; display: flex; font-size: 13px; color: #5f6f84; }
   .foot .r { margin-left: auto; }
 </style></head><body>
@@ -87,10 +89,19 @@
         {% for part in t.badges %}<span class="chip">{{ part }}</span>{% endfor %}
         {% if t.show_price %}<span class="price-box price-{{ t.tier }}"><img class="stone" src="{{ stone_icon }}"><b>{{ t.price }}</b></span>{% endif %}
       </div>
-      {% for f in t.fields %}<div class="row"><span class="k">{{ f.k }}</span><span class="v">{{ f.v }}</span></div>{% endfor %}
+      {% for f in t.fields %}<div class="row"><span class="k">{{ f.k }}</span><span class="v">{{ f.v_html|safe if f.v_html else f.v }}</span></div>{% endfor %}
     </div>
     {% endfor %}
   </div>
+
+  {% if notes %}
+  <div class="sec-title">备注</div>
+  <div class="cards">
+    <div class="card glass">
+      {% for n in notes %}<div class="row"><span class="v" style="flex:1">{{ n|safe }}</span></div>{% endfor %}
+    </div>
+  </div>
+  {% endif %}
 
   <div class="foot"><span>Power by GsCore &amp; Created By XArknightsUID</span><span class="r">{{ generated }}</span></div>
 </div>
