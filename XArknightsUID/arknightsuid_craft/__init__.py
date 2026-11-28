@@ -101,6 +101,29 @@ async def _fetch_items() -> dict[str, dict]:
                 if chunks:
                     effect = chunks[0]
                     desc = " ".join(chunks[1:])
+        # 兜底：不同配件表格结构不一致，扫描所有行的「效果」th
+        if not effect:
+            for i, tr in enumerate(rows):
+                cells = tr.find_all(["th", "td"])
+                for idx, c in enumerate(cells):
+                    if c.name != "th" or "效果" not in " ".join(c.get_text(" ").split()):
+                        continue
+                    val = ""
+                    if idx + 1 < len(cells) and cells[idx + 1].name == "td":
+                        val = " ".join(cells[idx + 1].get_text(" ").split())
+                    if not val and i + 1 < len(rows):
+                        nxt = rows[i + 1].find_all(["th", "td"])
+                        if nxt and nxt[0].name == "td":
+                            val = " ".join(nxt[0].get_text(" ").split())
+                    if val:
+                        parts2 = [x.strip() for x in val.split("\x00") if x.strip()]
+                        effect = parts2[0] if parts2 else val
+                        if len(parts2) > 1 and not desc:
+                            desc = " ".join(parts2[1:])
+                        break
+                if effect:
+                    break
+
         fields = []
         if obtain:
             fields.append({"k": "获取方式", "v": _colorize(obtain)})
