@@ -92,47 +92,156 @@ def _prts_file_url(fname: str) -> str:
     return f"https://media.prts.wiki/{md5[0]}/{md5[:2]}/{quote(fname)}"
 
 
+THEMES = ("傀影与猩红孤钻", "水月与深蓝之树", "探索者的银凇止境",
+          "萨卡兹的无终奇语", "岁的界园志异", "沉沦者的黑流树海", "刻俄柏的灰蕈迷境")
+API = "https://m.prts.wiki/api.php"
+
+
+async def _prts_get(params: dict) -> dict:
+    import httpx
+
+    async with httpx.AsyncClient(timeout=30, follow_redirects=True,
+                                 headers={"User-Agent": "Mozilla/5.0 XArknightsUID"}) as c:
+        r = await c.get(API, params={**params, "format": "json", "formatversion": "2"})
+        return r.json()
+
+
+async def _prts_title(name: str) -> str:
+    d = await _prts_get({"action": "query", "list": "allpages", "apprefix": name, "aplimit": 20})
+    pages = [p["title"] for p in (d.get("query") or {}).get("allpages") or []]
+    if not pages:
+        return ""
+    return name if name in pages else pages[0]
+
+
+def _clean(text: str) -> str:
+    import re
+
+    text = re.sub(r"\[\d+\]", "", text or "")
+    text = re.sub(r"\s+", " ", text)
+    return text.strip()
+
+
+async def _fetch_prts_detail(name: str) -> dict | None:
+    """实时解析 PRTS 藏品页（不缓存文字）"""
+    from bs4 import BeautifulSoup
+
+    title = await _prts_title(name)
+    if not title:
+        return None
+    d = await _prts_get({"action": "parse", "page": title, "prop": "text", "redirects": 1})
+    if "error" in d:
+        return None
+    soup = BeautifulSoup(d["parse"]["text"], "lxml")
+
+    desc = ""
+    ths = soup.find_all("th")
+    for th in ths:
+        if _clean(th.get_text()) == "描述":
+            td = th.find_next_sibling("td")
+            if td:
+                desc = _clean(td.get_text(" "))
+            break
+
+    themes: dict[str, dict] = {}
+    cur = None
+    for tr in soup.find_all("tr"):
+        cells = tr.find_all(["th", "td"])
+        if not cells:
+            continue
+        head = _clean(cells[0].get_text(" "))
+        matched = next((t for t in THEMES if head.startswith(t)), None)
+        if matched:
+            badge = _clean(head[len(matched):]) or ""
+            cur = {"theme": matched, "badge": badge, "effect": "", "unlock": "", "note": "", "price": 0}
+            themes.setdefault(matched, cur)
+            # 同一行剩余单元格可能就是效果
+            rest = [_clean(c.get_text(" ")) for c in cells[1:]]
+            if rest and len(rest[0]) > 2:
+                cur["effect"] = rest[0]
+            continue
+        if cur is None:
+            continue
+        # 合并单元格场景：标签可能出现在任意单元格里
+        cells_txt = [_clean(c.get_text(" ")) for c in cells]
+        for i, txt in enumerate(cells_txt):
+            rest = cells_txt[i + 1:]
+            if txt.startswith("效果") and rest:
+                cur["effect"] = " ".join(rest).strip()
+            elif txt.startswith("解锁方式") and rest:
+                cur["unlock"] = " ".join(rest).strip()
+            elif txt.startswith("备注") and rest:
+                cur["note"] = " ".join(rest).strip()
+        if head.startswith("效果") and len(cells) > 1:
+            cur["effect"] = _clean(cells[1].get_text(" "))
+        elif head.startswith("解锁方式") and len(cells) > 1:
+            cur["unlock"] = _clean(cells[1].get_text(" "))
+        elif head.startswith("备注") and len(cells) > 1:
+            cur["note"] = _clean(cells[1].get_text(" "))
+
+    return {"title": title, "desc": desc, "themes": list(themes.values())}
+
+
 async def build_relic(name: str):
-    relics = _all_relics()
-    exact = [r for r in relics if r["name"] == name]
-    cands = exact or [r for r in relics if name in r["name"]]
-    if not cands:
+    # 1) 实时拉 PRTS（文字信息不缓存）
+    detail = None
+    try:
+        detail = await _fetch_prts_detail(name)
+    except Exception as e:
+        logger.warning(f"[XArknightsUID·藏品] PRTS 拉取失败: {e}")
+
+    local = None
+    try:
+        relics = _all_relics()
+        exact = [r for r in relics if r["name"] == name]
+        cands = exact or [r for r in relics if name in r["name"]]
+        uniq: dict[str, dict] = {}
+        for it in cands:
+            uniq.setdefault(it["name"], it)
+        if len(uniq) > 1 and not detail:
+            lines = [f"匹配到 {len(uniq)} 个藏品，请发送更精确的名称："]
+            lines += [f"· {nm}" for nm in list(uniq)[:10]]
+            return "\n".join(lines)
+        local = next(iter(uniq.values())) if uniq else None
+    except Exception:
+        local = None
+
+    if not detail and not local:
         return f"没有找到藏品「{name}」"
 
-    uniq: dict[str, list] = {}
-    for item in cands:
-        uniq.setdefault(item["name"], []).append(item)
-    if len(uniq) > 1:
-        lines = [f"匹配到 {len(uniq)} 个藏品，请发送更精确的名称："]
-        for nm in list(uniq)[:10]:
-            lines.append(f"· {nm}")
-        return "\n".join(lines)
-
-    rel_name = next(iter(uniq))
-    group = sorted(uniq[rel_name], key=lambda r: -int(r.get("sortId") or 0))
-    first = group[0]
+    rel_name = (detail or {}).get("title") or (local or {}).get("name") or name
     icon = ""
-    if first.get("iconId"):
-        icon = f"https://torappu.prts.wiki/assets/roguelike_topic_itempic/{first['iconId']}.png"
+    if local and local.get("iconId"):
+        icon = f"https://torappu.prts.wiki/assets/roguelike_topic_itempic/{local['iconId']}.png"
+
+    themes = []
+    for t in ((detail or {}).get("themes") or []):
+        themes.append({
+            "theme": t["theme"],
+            "badge": t.get("badge") or "",
+            "effect": t.get("effect") or "",
+            "unlock": t.get("unlock") or "",
+            "note": t.get("note") or "",
+        })
+
+    if not themes and local:
+        # PRTS 解析失败时回落本地数据
+        relics = _all_relics()
+        for g in [r for r in relics if r["name"] == rel_name]:
+            themes.append({
+                "theme": g["theme"],
+                "badge": "行商有售" if (g.get("value") or 0) > 0 else "不在诡意行商出售",
+                "effect": g.get("usage") or "",
+                "unlock": g.get("obtain") or g.get("unlock") or "",
+                "note": "",
+            })
 
     ctx = {
         "name": rel_name,
         "icon": icon,
-        "stone_icon": _prts_file_url("道具_源石锭.png"),
-        "desc": first.get("description") or "",
-        "badges": _badges(first),
-        "themes": [
-            {
-                "theme": g["theme"],
-                "usage": g.get("usage") or "",
-                "obtain": g.get("obtain") or "",
-                "unlock": g.get("unlock") or "",
-                "value": g.get("value") or 0,
-                "shop": "行商有售" if (g.get("value") or 0) > 0 else "不在诡意行商出售",
-                "stone": f"https://torappu.prts.wiki/assets/roguelike_topic_itempic/rogue_{g['topic'].split('_')[-1]}_gold.png",
-            }
-            for g in group
-        ],
+        "desc": (detail or {}).get("desc") or (local or {}).get("description") or "",
+        "badges": _badges(local) if local else [{"k": "藏品", "c": "NONE"}],
+        "themes": themes,
         "generated": time.strftime("%Y-%m-%d %H:%M"),
     }
     return await render_html(TEMPLATE_DIR, "relic_card.html", ctx)
