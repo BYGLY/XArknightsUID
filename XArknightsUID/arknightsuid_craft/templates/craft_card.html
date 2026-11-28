@@ -15,7 +15,9 @@
   .head .t1 { font-size: 20px; color: #9fb0c6; letter-spacing: 2px; }
   .head .t2 { margin-top: 6px; font-size: 42px; font-weight: 800; letter-spacing: 1px;
     font-family: "Glow Sans SC", "Noto Sans CJK SC", sans-serif; }
-  .head .right { margin-left: auto; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .head .right { margin-left: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .head .right .prow { display: flex; align-items: baseline; gap: 6px; }
+  .head .right .plabel { font-size: 13px; color: #93a3b8; }
   .head .right img { width: 48px; height: 48px; object-fit: contain; }
   .head .right b { color: #ffd489; font-size: 22px; font-family: "Glow Sans SC", sans-serif; }
   .sec-title { padding: 22px 34px 10px; font-size: 19px; color: #a9b8cb; letter-spacing: 2px; }
@@ -38,7 +40,11 @@
       <div class="t1">引擎配件 · {{ cat }}</div>
       <div class="t2">{{ name }}</div>
     </div>
-    {% if price %}<div class="right"><img src="{{ stone_icon }}"><b>{{ price }}</b></div>{% endif %}
+    <div class="right">
+      {% for p in prices %}
+      <div class="prow"><img src="{{ stone_icon }}"><b>{{ p.v }}</b><span class="plabel">{{ p.k }}</span></div>
+      {% endfor %}
+    </div>
   </div>
 
   {% if fields %}
@@ -47,6 +53,13 @@
     <div class="card glass">
       {% for f in fields %}<div class="row"><span class="k">{{ f.k }}</span><span class="v">{{ f.v|safe }}</span></div>{% endfor %}
     </div>
+  </div>
+  {% endif %}
+
+  {% if effect %}
+  <div class="sec-title">效果</div>
+  <div class="cards">
+    <div class="card glass"><div class="v" style="font-size:18px;line-height:1.9">{{ effect|safe }}</div></div>
   </div>
   {% endif %}
 

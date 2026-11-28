@@ -157,6 +157,24 @@ async def _fetch_items() -> dict[str, dict]:
                         else:
                             notes.append(val)
 
+        prices: list[dict] = []
+        for td in node.find_all("td"):
+            for tip in td.select("span.mc-tooltips"):
+                label = ""
+                for t in tip.select("span[data-trigger]"):
+                    lt = " ".join(t.get_text(" ").split())
+                    if lt in ("购入所需价格", "基础估价", "售价", "估价", "价格"):
+                        label = lt
+                        break
+                if not label:
+                    continue
+                vis = tip.find("span")
+                num = "".join(ch for ch in (vis.get_text(" ") if vis else "") if ch.isdigit())
+                if num and not any(x["k"] == label for x in prices):
+                    prices.append({"k": label, "v": int(num)})
+        if not prices and price:
+            prices.append({"k": "售价", "v": price})
+
         if not price:
             for tr in rows[1:5]:
                 for td in tr.find_all("td"):
@@ -176,14 +194,14 @@ async def _fetch_items() -> dict[str, dict]:
                 for x in dict.fromkeys(obtain_parts)
             )
             fields.insert(0, {"k": "获取方式", "v": chips})
-        if effect:
-            fields.append({"k": "效果", "v": _colorize(effect)})
+
         if desc:
             fields.append({"k": "描述", "v": _colorize(desc)})
         if notes:
             fields.append({"k": "备注", "v": _colorize("\n".join(dict.fromkeys(notes)))})
 
-        items[name] = {"name": name, "cat": cat, "icon": icon, "fields": fields, "price": price}
+        items[name] = {"name": name, "cat": cat, "icon": icon, "fields": fields,
+                       "effect": effect, "desc2": "", "price": price, "prices": prices}
     return items
 
 
@@ -194,6 +212,8 @@ async def build_craft(name: str, item: dict) -> bytes:
         "icon": item.get("icon") or "",
         "fields": item.get("fields") or [],
         "price": item.get("price") or 0,
+        "prices": item.get("prices") or [],
+        "effect": _colorize(item.get("effect") or ""),
         "stone_icon": "https://media.prts.wiki/a/a9/"
                       "%E9%9B%86%E6%88%90%E6%88%98%E7%95%A5_%E9%81%93%E5%85%B7_%E6%BA%90%E7%9F%B3%E9%94%AD.png",
         "generated": time.strftime("%Y-%m-%d %H:%M"),
