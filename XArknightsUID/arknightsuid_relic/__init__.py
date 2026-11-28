@@ -172,18 +172,37 @@ async def _prts_relic_names() -> list[str]:
     return list(dict.fromkeys(names))
 
 
+_KW_COLORS = [
+    ("自然回复技能的技力恢复", "#ddb18d"),
+    ("可同时部署人数", "#ff4750"),
+    ("战斗获得的指挥经验", "#a22eff"),
+    ("初始部署费用", "#c74900"),
+    ("可携带干员", "#ddff14"),
+    ("目标生命上限", "#4a8cff"),
+    ("目标生命", "#8fd2ff"),
+    ("攻击速度", "#f5b8f3"),
+    ("护盾值", "#bdfeff"),
+    ("物理伤害", "#daff52"),
+    ("法术伤害", "#9cc700"),
+    ("源石锭", "#009e0d"),
+    ("生命值", "#ff9db0"),
+    ("攻击力", "#ff5a5a"),
+    ("技力", "#c187d4"),
+    ("希望", "#ffb066"),
+]
+
+
 def _colorize(text: str) -> str:
-    """HTML 转义后给关键词上色：目标生命上限=蓝，目标生命=浅蓝，希望=橙"""
+    """HTML 转义 + 关键词上色 + 保留换行"""
     import html as _html
 
     t = _html.escape(text or "")
-    # 先占位，避免「目标生命上限」被「目标生命」二次替换破坏标签
-    t = t.replace("目标生命上限", "\x00HPMAX\x00")
-    t = t.replace("目标生命", "\x00HP\x00")
-    t = t.replace("希望", "\x00HOPE\x00")
-    t = t.replace("\x00HPMAX\x00", '<b class="kw-hp-max">目标生命上限</b>')
-    t = t.replace("\x00HP\x00", '<b class="kw-hp">目标生命</b>')
-    t = t.replace("\x00HOPE\x00", '<b class="kw-hope">希望</b>')
+    for i, (kw, color) in enumerate(_KW_COLORS):
+        token = f"\x00K{i}\x00"
+        t = t.replace(kw, token)
+    for i, (kw, color) in enumerate(_KW_COLORS):
+        t = t.replace(f"\x00K{i}\x00", f'<b style="color:{color};font-weight:700">{kw}</b>')
+    t = t.replace("\n", "<br>")
     return t
 
 
@@ -203,6 +222,15 @@ async def _fetch_prts_detail(name: str) -> dict | None:
 
     def txt(cell) -> str:
         return " ".join(cell.get_text(" ").split())
+
+    def txt_lines(cell) -> str:
+        """保留换行：用于效果/备注这类多行内容"""
+        lines = []
+        for ln in cell.get_text("\n").split("\n"):
+            ln = " ".join(ln.split())
+            if ln:
+                lines.append(ln)
+        return "\n".join(lines)
 
     # 角标分隔：这些前缀开始新的一条角标/说明
     BADGE_SPLIT = re.compile(r"(?=不可于)|(?=不在)|(?=一次性)|(?=可计数)|(?=仅在)|(?=可能有)|(?=有概率)|(?=【内容拓展)")
@@ -318,7 +346,10 @@ async def _fetch_prts_detail(name: str) -> dict | None:
                 if nxt and nxt[0].name == "td":
                     value = txt(nxt[0])
             value = re.sub(r"R\(%\)", "", value)
-            value = re.sub(r"\s+", " ", value).strip()
+            # 只在语义边界换行，避免被行内标签切碎
+            value = re.sub(r"\s*(?=难度\s*\d)", "\n", value)
+            value = re.sub(r"\s*(?=(?:立即|在|当|若|每|拥有|获得|该)[^，。；]{0,6}(?:时|后|中))", "\n", value) if False else value
+            value = value.strip()
             if "藏品符文" in value:
                 value = ""
             if value and re.search(r"\+\d+%", value):
