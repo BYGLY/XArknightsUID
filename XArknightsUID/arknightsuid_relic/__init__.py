@@ -290,6 +290,7 @@ async def _fetch_prts_detail(name: str) -> dict | None:
         if _m and not t.get("price"):
             t["price"] = int(_m.group(1))
         t["badge"] = _re.sub(r"行商\s*\d+", "", t.get("badge") or "")
+        t["badge"] = _re.sub(r"显示算法|\[\s*展\s*开\s*\]|\[\s*折\s*叠\s*\]", "", t["badge"])
         t["badge"] = _re.sub(r"\s*·\s*$", "", t["badge"].strip()).strip(" ·")
         if "不在" in t["badge"]:
             t["price"] = 0
