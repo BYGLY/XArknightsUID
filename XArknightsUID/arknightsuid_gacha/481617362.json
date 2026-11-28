@@ -1,0 +1,57 @@
+{
+    "uid": "481617362",
+    "data": {
+        "user": {
+            "gacha": {
+                "newbee": {
+                    "openFlag": 1,
+                    "cnt": 21,
+                    "poolId": "BOOT_0_1_2"
+                },
+                "normal": {
+                    "CLASSIC_48_0_2": {
+                        "cnt": 10,
+                        "maxCnt": 10,
+                        "rarity": 4,
+                        "avail": false
+                    }
+                },
+                "attain": {},
+                "single": {},
+                "fesClassic": {},
+                "limit": {},
+                "linkage": {}
+            }
+        },
+        "track": {
+            "gacha": {
+                "pool": {
+                    "CLASSIC_48_0_2": {
+                        "init": 1,
+                        "totalCnt": 10,
+                        "non6StarCnt": 10,
+                        "non5StarCnt": 2,
+                        "gain5Star": [
+                            "char_308_swire"
+                        ],
+                        "gain6Star": [],
+                        "history": [
+                            "char_235_jesica&3&1795788988",
+                            "char_120_hibisc&2&1795788988",
+                            "char_277_sqrrel&3&1795788988",
+                            "char_185_frncat&3&1795788988",
+                            "char_4041_chnut&3&1795788988",
+                            "char_150_snakek&3&1795788988",
+                            "char_199_yak&3&1795788988",
+                            "char_283_midn&2&1795788988",
+                            "char_308_swire&4&1795788988",
+                            "char_185_frncat&3&1795788988"
+                        ]
+                    }
+                },
+                "nonNormal6StarCnt": 0,
+                "nonClassic6StarCnt": 9
+            }
+        }
+    }
+}
