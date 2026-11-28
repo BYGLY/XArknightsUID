@@ -182,6 +182,14 @@
         "need_ck": false,
         "need_sk": false,
         "need_admin": false
+      },
+      {
+        "name": "物品",
+        "desc": "全局检索藏品/加工品/自然物/概念体",
+        "eg": "物品 回声玉米",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
       }
     ]
   },

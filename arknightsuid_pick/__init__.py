@@ -13,6 +13,7 @@ TARGETS = {
     "artwork": ("..arknightsuid_artwork", "send_artwork"),
     "myop": ("..arknightsuid_myop", "send_myop"),
     "relic": ("..arknightsuid_relic", "send_relic"),
+    "item": ("..arknightsuid_item", "_send_selected"),
 }
 
 
@@ -37,7 +38,13 @@ async def _handle(bot: Bot, ev: Event, text: str):
 
         mod = importlib.import_module(mod_path, package=__package__)
         ev.text = name
-        await getattr(mod, func_name)(bot, ev)
+        func = getattr(mod, func_name)
+        import inspect
+
+        if inspect.iscoroutinefunction(func) and func_name.startswith("_send"):
+            await func(bot, ev)
+        else:
+            await func(bot, ev)
     except Exception as e:
         logger.exception(f"[XArknightsUID·选择] 执行失败: {e}")
         await bot.send(f"选择「{name}」后执行失败，请重试")
