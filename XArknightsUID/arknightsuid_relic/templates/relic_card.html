@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#05080c;font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;color:#eaf4f2}
+.container{width:860px;padding:26px 28px 22px;
+  background:radial-gradient(860px 400px at 10% -8%, rgba(120,100,255,.18), transparent 62%),
+             radial-gradient(700px 360px at 96% 2%, rgba(70,190,210,.16), transparent 64%),
+             linear-gradient(180deg,#0c1219 0%,#06090d 100%)}
+.head{display:flex;align-items:center;gap:12px}
+.theme{font-size:12px;color:#9fb7b2;padding:3px 10px;border-radius:8px;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10)}
+.t1{margin-top:12px;font-size:32px;font-weight:800;letter-spacing:.02em;
+  background:linear-gradient(100deg,#fff,#c3b6ff 55%,#9dfbe1);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.b{font-size:12px;padding:3px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.14);
+  color:#cfe9e4;background:rgba(255,255,255,.05)}
+.b.SUPER_RARE{color:#ffd76a;border-color:rgba(255,215,106,.35);background:rgba(255,215,106,.08)}
+.b.RARE{color:#9dfbe1;border-color:rgba(157,251,225,.3);background:rgba(157,251,225,.07)}
+.b.CURSE{color:#ff8fa3;border-color:rgba(255,143,163,.32);background:rgba(255,143,163,.08)}
+.b.SHOP{color:#ffc86a;border-color:rgba(255,200,106,.3);background:rgba(255,200,106,.07)}
+.b.SAC{color:#8fa8ff;border-color:rgba(143,168,255,.3);background:rgba(143,168,255,.08)}
+.sec{margin-top:20px;display:flex;align-items:center;gap:9px;font-size:14px;font-weight:700;color:#cfe9e4}
+.sec:before{content:"";width:4px;height:14px;border-radius:2px;background:#9d8cff}
+.txt{margin-top:9px;font-size:14.5px;line-height:1.95;color:#c6d8d4;
+  padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.035);
+  border:1px solid rgba(255,255,255,.075);white-space:pre-wrap}
+.txt b{color:#9dfbe1}
+.foot{margin-top:20px;display:flex;font-size:12px;color:#4f6b67}
+.foot .r{margin-left:auto}
+</style></head><body>
+<div class="container">
+  <div class="head"><span class="theme">{{ theme }}</span></div>
+  <div class="t1">{{ name }}</div>
+  <div class="badges">{% for b in badges %}<span class="b {{ b.c }}">{{ b.k }}</span>{% endfor %}</div>
+
+  {% if desc %}
+  <div class="sec">描述</div>
+  <div class="txt">{{ desc }}</div>
+  {% endif %}
+
+  {% if usage %}
+  <div class="sec">效果</div>
+  <div class="txt">{{ usage }}</div>
+  {% endif %}
+
+  {% if obtain %}
+  <div class="sec">获取条件</div>
+  <div class="txt">{{ obtain }}{% if unlock %}<br><b>{{ unlock }}</b>{% endif %}</div>
+  {% endif %}
+
+  <div class="sec">角标说明</div>
+  <div class="txt">
+    {% for b in badges %}<b>{{ b.k }}</b>{% if not loop.last %} · {% endif %}{% endfor %}
+    <br>稀有度决定收藏品味与商店定价；「诅咒」类藏品附带负面效果；「可拆解」表示可在安全屋拆解换资源；「行商」价格仅在三层后的行商处生效。
+  </div>
+
+  <div class="foot"><span>Power by GsCore &amp; Created By XArknightsUID</span><span class="r">{{ generated }}</span></div>
+</div>
+</body></html>

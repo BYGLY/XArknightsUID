@@ -1,0 +1,125 @@
+"""ark藏品 <名称>：查询集成战略收藏品（多主题适配）。"""
+import json
+import time
+from pathlib import Path
+
+from gsuid_core.bot import Bot
+from gsuid_core.logger import logger
+from gsuid_core.models import Event
+from gsuid_core.sv import SV
+
+from ..arknightsuid_card.render_utils import render_html
+
+sv_ark_relic = SV("ark藏品", priority=4)
+TEMPLATE_DIR = Path(__file__).parent / "templates"
+
+# 主题 ID → 显示名（数据里自动发现的主题都会带上）
+THEME_CN = {
+    "rogue_1": "傀影与猩红孤钻",
+    "rogue_2": "水月与深蓝之树",
+    "rogue_3": "探索者的银凇止境",
+    "rogue_4": "萨卡兹的无终奇语",
+    "rogue_5": "界园",
+}
+RARITY_CN = {"RARE": "稀有", "SUPER_RARE": "超级稀有", "NONE": "普通"}
+TYPE_CN = {
+    "HP": "目标生命", "GOLD": "源石锭", "EXP": "经验值", "SHIELD": "护盾",
+    "RECRUIT_TICKET": "招募券", "UPGRADE_TICKET": "进阶券", "SQUAD_CAPACITY": "编队上限",
+}
+_CACHE: dict | None = None
+
+
+def _data() -> dict:
+    global _CACHE
+    if _CACHE is not None:
+        return _CACHE
+    try:
+        from gsuid_core.data_store import get_res_path
+
+        p = get_res_path() / "ArknightsUID" / "resource" / "gamedata" / "roguelike_topic_table.json"
+        raw = json.loads(p.read_text(encoding="utf-8"))
+    except Exception as e:
+        logger.warning(f"[XArknightsUID·藏品] 读取数据失败: {e}")
+        raw = {}
+    _CACHE = raw
+    return raw
+
+
+def _all_relics() -> list[dict]:
+    raw = _data()
+    out = []
+    for topic, detail in (raw.get("details") or {}).items():
+        for rid, item in (detail.get("items") or {}).items():
+            if (item.get("type") or "") != "RELIC":
+                continue
+            out.append({
+                "id": rid,
+                "topic": topic,
+                "theme": THEME_CN.get(topic, topic),
+                "name": item.get("name") or rid,
+                "description": item.get("description"),
+                "usage": item.get("usage"),
+                "obtain": item.get("obtainApproach"),
+                "rarity": item.get("rarity") or "NONE",
+                "subType": item.get("subType") or "NONE",
+                "value": int(item.get("value") or 0),
+                "canSacrifice": bool(item.get("canSacrifice")),
+                "unlock": item.get("unlockCondDesc"),
+            })
+    return out
+
+
+def _badges(r: dict) -> list[dict]:
+    out = [{"k": RARITY_CN.get(r["rarity"], "普通"), "c": r["rarity"]}]
+    if r["subType"] == "CURSE":
+        out.append({"k": "诅咒", "c": "CURSE"})
+    if r["canSacrifice"]:
+        out.append({"k": "可拆解", "c": "SAC"})
+    if r["value"] > 0:
+        out.append({"k": f"行商 {r['value']}源石锭", "c": "SHOP"})
+    else:
+        out.append({"k": "不可购买", "c": "NOSHOP"})
+    return out
+
+
+async def build_relic(name: str):
+    relics = _all_relics()
+    exact = [r for r in relics if r["name"] == name]
+    cands = exact or [r for r in relics if name in r["name"]]
+    if not cands:
+        return f"没有找到藏品「{name}」"
+
+    # 同名藏品可能出现在多个主题里（效果相同），按名称去重后再判断歧义
+    uniq: dict[str, dict] = {}
+    for item in cands:
+        uniq.setdefault(item["name"], item)
+    if len(uniq) > 1:
+        lines = [f"匹配到 {len(uniq)} 个藏品，请发送更精确的名称："]
+        for nm in list(uniq)[:10]:
+            lines.append(f"· {nm}")
+        return "\n".join(lines)
+
+    r = next(iter(uniq.values()))
+    ctx = {
+        "name": r["name"],
+        "theme": r["theme"],
+        "desc": r["description"] or "",
+        "usage": r["usage"] or "",
+        "obtain": r["obtain"] or "",
+        "unlock": r["unlock"] or "",
+        "badges": _badges(r),
+        "value": r["value"],
+        "generated": time.strftime("%Y-%m-%d %H:%M"),
+    }
+    return await render_html(TEMPLATE_DIR, "relic_card.html", ctx)
+
+
+@sv_ark_relic.on_command(("藏品",))
+async def send_relic(bot: Bot, ev: Event):
+    name = (ev.text or "").strip()
+    if not name:
+        return await bot.send("用法：ark藏品 <名称>，例如 ark藏品 老近卫军")
+    res = await build_relic(name)
+    if isinstance(res, str):
+        return await bot.send(res)
+    await bot.send(res)

@@ -166,6 +166,14 @@
         "need_ck": false,
         "need_sk": true,
         "need_admin": false
+      },
+      {
+        "name": "藏品",
+        "desc": "查询集成战略收藏品（描述/效果/获取/行商售价/角标）",
+        "eg": "藏品 老近卫军之锋",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
       }
     ]
   },
