@@ -284,7 +284,7 @@ async def _fetch_prts_detail(name: str) -> dict | None:
 
     # 按肉鸽上线时间排序
     rank = {n: i for i, n in enumerate(THEME_BY_TIME)}
-    themes.sort(key=lambda x: rank.get(x["theme"], 99))
+    themes.sort(key=lambda x: -rank.get(x["theme"], 99))  # 上线时间倒序（最新在前）
 
     # 角标含义补全：行商售价存在 → 行商有售
     for t in themes:
