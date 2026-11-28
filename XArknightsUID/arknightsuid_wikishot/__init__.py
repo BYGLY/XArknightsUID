@@ -12,6 +12,8 @@ from gsuid_core.models import Event
 from gsuid_core.segment import MessageSegment
 from gsuid_core.sv import SV
 
+from ..utils.fuzzy import match, send_choices
+
 sv_wikishot = SV("ark图鉴", priority=3)
 
 BASE = "https://m.prts.wiki/w/"
@@ -71,6 +73,20 @@ async def fetch_sections(name: str) -> list[dict]:
     if "error" in data:
         return []
     return (data.get("parse") or {}).get("sections") or []
+
+
+
+def _char_names() -> list[str]:
+    import json
+
+    from gsuid_core.data_store import get_res_path
+
+    try:
+        p = get_res_path() / "ArknightsUID" / "resource" / "gamedata" / "character_table.json"
+        tab = json.loads(p.read_text(encoding="utf-8"))
+        return [v["name"] for v in tab.values() if v.get("name") and v.get("profession") not in ("TOKEN", "TRAP", None)]
+    except Exception:
+        return []
 
 
 async def capture_sections(name: str, limit: int = MAX_SECTIONS, only: str = "") -> list[tuple[str, bytes]]:
@@ -194,6 +210,12 @@ async def send_wiki_shots(bot: Bot, ev: Event):
     parts = raw.split()
     name = parts[0]
     only = " ".join(parts[1:]) if len(parts) > 1 else ""
+    _res = await match(ev, name, "wikishot", _char_names(), "选择干员")
+    if _res is None:
+        return
+    if isinstance(_res, (bytes, bytearray)):
+        return await send_choices(bot, _res, name)
+    name = _res
     await bot.logger.info(f"[XArknightsUID·图鉴] 获取 {name} 分区={only or '全部'}")
     url = BASE + quote(name)
     await bot.send(f"正在获取「{name}」的图鉴，请稍候…")

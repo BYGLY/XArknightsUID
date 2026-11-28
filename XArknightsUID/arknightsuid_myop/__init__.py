@@ -15,6 +15,7 @@ from ..arknightsuid_card.render_utils import render_html
 from ..utils.ark_api import ark_skd_api
 from ..utils.database.models import ArknightsBind, ArknightsUser
 from ..utils.error_reply import UID_HINT
+from ..utils.fuzzy import match, send_choices
 
 sv_ark_myop = SV("ark我的", priority=5)
 TEMPLATE_DIR = Path(__file__).parent / "templates"
@@ -48,6 +49,20 @@ def _prts_file_url(fname: str) -> str:
 
     md5 = hashlib.md5(fname.encode("utf-8")).hexdigest()
     return f"https://media.prts.wiki/{md5[0]}/{md5[:2]}/{quote(fname)}"
+
+
+
+def _char_names() -> list[str]:
+    import json
+
+    from gsuid_core.data_store import get_res_path
+
+    try:
+        p = get_res_path() / "ArknightsUID" / "resource" / "gamedata" / "character_table.json"
+        tab = json.loads(p.read_text(encoding="utf-8"))
+        return [v["name"] for v in tab.values() if v.get("name") and v.get("profession") not in ("TOKEN", "TRAP", None)]
+    except Exception:
+        return []
 
 
 async def _prts_images(files: list[str]) -> dict[str, str]:
@@ -172,6 +187,13 @@ async def send_myop(bot: Bot, ev: Event):
     name = (ev.text or "").strip()
     if not name:
         return await bot.send("用法：ark我的 <干员名>，例如 ark我的 能天使")
+    res0 = await match(ev, name, "myop", _char_names(), "选择干员")
+    if res0 is None:
+        return
+    if isinstance(res0, (bytes, bytearray)):
+        return await send_choices(bot, res0, name)
+    name = res0
+
     uid = await ArknightsBind.get_uid_by_game(ev.user_id, ev.bot_id)
     if not uid:
         return await bot.send(UID_HINT)
