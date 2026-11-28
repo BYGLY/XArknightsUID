@@ -209,7 +209,21 @@ async def _fetch_items() -> dict[str, dict]:
         if notes:
             fields.append({"k": "备注", "v": _colorize("\n".join(dict.fromkeys(notes)))})
 
+        # 描述与备注从字段里拆出，模板单独排版
+        desc_html = ""
+        notes_html = ""
+        rest: list[dict] = []
+        for fl in fields:
+            if fl["k"] == "描述" and not desc_html:
+                desc_html = fl["v"]
+            elif fl["k"] == "备注" and not notes_html:
+                notes_html = fl["v"]
+            else:
+                rest.append(fl)
+        fields = rest
+
         items[name] = {"name": name, "cat": cat, "icon": icon, "fields": fields,
+                       "desc_html": desc_html, "notes_html": notes_html,
                        "effect": effect, "desc2": "", "price": price, "prices": prices,
                        "obtain_html": obtain_html}
     return items
@@ -225,6 +239,8 @@ async def build_craft(name: str, item: dict) -> bytes:
         "prices": item.get("prices") or [],
         "effect": _colorize(item.get("effect") or ""),
         "obtain_html": item.get("obtain_html") or "",
+        "desc_html": item.get("desc_html") or "",
+        "notes_html": item.get("notes_html") or "",
         "stone_icon": "https://media.prts.wiki/a/a9/"
                       "%E9%9B%86%E6%88%90%E6%88%98%E7%95%A5_%E9%81%93%E5%85%B7_%E6%BA%90%E7%9F%B3%E9%94%AD.png",
         "generated": time.strftime("%Y-%m-%d %H:%M"),

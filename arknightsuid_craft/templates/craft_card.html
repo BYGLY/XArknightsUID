@@ -25,6 +25,11 @@
   .head .right .prow.appraise b { color: #b8c2cf; }
   .head .right img { width: 48px; height: 48px; object-fit: contain; }
   .head .right b { color: #ffd489; font-size: 22px; font-family: "Glow Sans SC", sans-serif; }
+  .theme-line { margin-top: 6px; font-size: 15px; color: #7d8a9c; letter-spacing: .5px; }
+  .desc { margin: 4px 34px 0; padding: 16px 20px; border-radius: 16px;
+          background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+          border-left: 3px solid rgba(157,251,225,.55); }
+  .desc .v { font-size: 18.5px; line-height: 2.0; color: #dbe6f4; letter-spacing: .3px; }
   .sec-title { padding: 22px 34px 10px; font-size: 19px; color: #a9b8cb; letter-spacing: 2px; }
   .cards { padding: 0 34px; display: flex; flex-direction: column; gap: 12px; }
   .card { border-radius: 16px; padding: 16px 20px; }
@@ -49,6 +54,7 @@
     <div>
       <div class="t1">引擎配件 · {{ cat }}</div>
       <div class="t2">{{ name }}</div>
+      <div class="theme-line">沉沦者的黑流树海</div>
     </div>
     <div class="right">
       {% for p in prices %}
@@ -61,13 +67,9 @@
   <div class="hint"><span class="hk">小提示</span>{{ obtain_html|safe }}</div>
   {% endif %}
 
-  {% if fields %}
-  <div class="sec-title">配件信息</div>
-  <div class="cards">
-    <div class="card glass">
-      {% for f in fields %}<div class="row"><span class="k">{{ f.k }}</span><span class="v">{{ f.v|safe }}</span></div>{% endfor %}
-    </div>
-  </div>
+  {% if desc_html %}
+  <div class="sec-title">描述</div>
+  <div class="desc"><div class="v">{{ desc_html|safe }}</div></div>
   {% endif %}
 
   {% if effect %}
@@ -75,6 +77,11 @@
   <div class="cards">
     <div class="card glass"><div class="v" style="font-size:18px;line-height:1.9">{{ effect|safe }}</div></div>
   </div>
+  {% endif %}
+
+  {% if notes_html %}
+  <div class="sec-title">备注</div>
+  <div class="cards"><div class="card glass"><div class="v" style="font-size:16.5px;line-height:1.9">{{ notes_html|safe }}</div></div></div>
   {% endif %}
 
   <div class="foot"><span>Power by GsCore &amp; Created By XArknightsUID</span><span class="r">{{ generated }}</span></div>
