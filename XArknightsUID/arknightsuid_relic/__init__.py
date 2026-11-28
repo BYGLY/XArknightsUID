@@ -218,6 +218,8 @@ async def _fetch_prts_detail(name: str) -> dict | None:
 
     # 清理公式噪声：显示算法块不是藏品效果，取下一行的真实效果
     for t in themes:
+        t["effect"] = re.sub(r"R\(%\)", "", t["effect"])
+        t["effect"] = re.sub(r"\s+", " ", t["effect"]).strip()
         if "藏品符文" in t["effect"]:
             m = re.search(r"([^，；。]{4,40}?(?:\+\d+%|\-\d+%|\d+%))", t["effect"])
             t["effect"] = m.group(1) if m else ""
