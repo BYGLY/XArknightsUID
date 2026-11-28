@@ -85,7 +85,7 @@
       <div class="theme-head">
         <span class="theme-name">{{ t.theme }}</span>
         {% for part in t.badges %}<span class="chip">{{ part }}</span>{% endfor %}
-        {% if t.price %}<span class="price-box price-{{ t.tier }}"><img class="stone" src="{{ stone_icon }}"><b>{{ t.price }}</b></span>{% endif %}
+        {% if t.show_price %}<span class="price-box price-{{ t.tier }}"><img class="stone" src="{{ stone_icon }}"><b>{{ t.price }}</b></span>{% endif %}
       </div>
       {% for f in t.fields %}<div class="row"><span class="k">{{ f.k }}</span><span class="v">{{ f.v }}</span></div>{% endfor %}
     </div>

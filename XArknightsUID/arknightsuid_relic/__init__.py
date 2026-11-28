@@ -300,8 +300,22 @@ async def _fetch_prts_detail(name: str) -> dict | None:
         p = max(prices)
         rarity = "RARE" if 10 <= p < 15 else ("SUPER_RARE" if p >= 15 else "NONE")
     rarity = rarity or "NONE"
+    # 价格显示规则：
+    #   带「不在诡意行商出售」的主题不显示价格，
+    #   例外：沉沦者的黑流树海即便不卖也显示价格；
+    #   其它主题若缺价格，用本藏品已知售价兜底
+    base_price = max(prices) if prices else 0
     for t in themes:
+        badge_txt = " ".join(t.get("badges") or [])
+        noshop = "不在诡意行商" in badge_txt
         p = t.get("price") or 0
+        if noshop and t["theme"] != "沉沦者的黑流树海":
+            t["show_price"] = False
+            p = 0
+        else:
+            p = p or base_price
+            t["show_price"] = p > 0
+        t["price"] = p
         t["tier"] = "low" if p < 10 else ("mid" if p < 15 else "high")
 
     return {"title": title, "desc": desc, "themes": themes, "icon": icon, "rarity": rarity}
@@ -361,6 +375,7 @@ async def build_relic(name: str):
             "badges": t.get("badges") or [],
             "fields": t.get("fields") or [],
             "price": int(t.get("price") or 0),
+            "show_price": bool(t.get("show_price", int(t.get("price") or 0) > 0)),
             "tier": t.get("tier") or "low",
         })
 
