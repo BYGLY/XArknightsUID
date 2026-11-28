@@ -311,6 +311,21 @@ async def _fetch_prts_detail(name: str) -> dict | None:
     return {"title": title, "desc": desc, "themes": themes, "icon": icon}
 
 
+async def _relic_icons_for(names: list[str]) -> dict:
+    """为候选列表补图标：PRTS 页面首张藏品图"""
+    import asyncio
+
+    async def one(nm: str):
+        try:
+            d = await _fetch_prts_detail(nm)
+            return nm, (d or {}).get("icon") or ""
+        except Exception:
+            return nm, ""
+
+    pairs = await asyncio.gather(*[one(n) for n in names[:10]])
+    return {k: v for k, v in pairs if v}
+
+
 async def build_relic(name: str):
     # 1) 实时拉 PRTS（文字信息不缓存）
     detail = None
@@ -391,7 +406,7 @@ async def send_relic(bot: Bot, ev: Event):
         r["name"]: f"https://torappu.prts.wiki/assets/roguelike_topic_itempic/{r['iconId']}.png"
         for r in _all_relics() if r.get("iconId")
     }
-    _res = await match(ev, name, "relic", _names, "选择藏品", _icons)
+    _res = await match(ev, name, "relic", _names, "选择藏品", _icons, _relic_icons_for)
     if _res is None:
         return
     if isinstance(_res, (bytes, bytearray)):

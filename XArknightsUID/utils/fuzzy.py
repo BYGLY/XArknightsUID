@@ -8,6 +8,7 @@ from ..arknightsuid_card.render_utils import render_html
 
 TEMPLATE_DIR = Path(__file__).parent / "templates"
 PENDING: dict[str, dict] = {}
+EXPIRED: dict[str, float] = {}
 TTL = 30
 
 
@@ -27,6 +28,7 @@ def take(ev, kind: str, text: str) -> str | None:
         return None
     if time.time() - item["ts"] > TTL:
         PENDING.pop(k, None)
+        EXPIRED[k] = time.time()
         return None
     t = (text or "").strip()
     if not t.isdigit():
@@ -82,7 +84,7 @@ def has_pending(ev, kind: str) -> bool:
     return True
 
 
-async def match(ev, raw: str, kind: str, all_names: list[str], title: str = "请选择", icons: dict | None = None) -> str | None:
+async def match(ev, raw: str, kind: str, all_names: list[str], title: str = "请选择", icons: dict | None = None, icon_fetcher=None) -> str | None:
     """精确命中返回原名；唯一模糊命中返回补全名；多个或需要选择时返回 None 并已发送列表"""
     raw = (raw or "").strip()
     if not raw:
@@ -109,7 +111,13 @@ async def match(ev, raw: str, kind: str, all_names: list[str], title: str = "请
     if len(cands) > 10:
         cands = cands[:10]
     remember(ev, kind, cands)
-    icons = icons or {}
+    icons = dict(icons or {})
+    if icon_fetcher:
+        try:
+            extra = await icon_fetcher([n for n in cands if n not in icons])
+            icons.update(extra or {})
+        except Exception:
+            pass
     img = await render_html(TEMPLATE_DIR, "choices.html", {
         "title": title,
         "keyword": raw,
@@ -132,6 +140,21 @@ async def announce(bot, raw: str, resolved: str):
     raw = (raw or "").strip()
     if raw and resolved and raw != resolved:
         await bot.send(f"「{raw}」→「{resolved}」")
+
+
+def pop_expired(ev) -> bool:
+    """用户有待选列表但已超时：返回一次 True 用于提示"""
+    prefix = f"{ev.user_id}:{ev.bot_id}:"
+    now = time.time()
+    for k, ts in list(EXPIRED.items()):
+        if not k.startswith(prefix):
+            continue
+        if now - ts > 120:
+            EXPIRED.pop(k, None)
+            continue
+        EXPIRED.pop(k, None)
+        return True
+    return False
 
 
 def has_any_pending(ev) -> bool:

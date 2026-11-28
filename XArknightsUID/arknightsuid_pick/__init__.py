@@ -4,7 +4,7 @@ from gsuid_core.logger import logger
 from gsuid_core.models import Event
 from gsuid_core.sv import SV
 
-from ..utils.fuzzy import has_any_pending, pick_index
+from ..utils.fuzzy import has_any_pending, pick_index, pop_expired
 
 sv_ark_pick = SV("ark选择", priority=1)
 
@@ -22,6 +22,8 @@ async def _handle(bot: Bot, ev: Event, text: str):
         return None
     # 没有待选列表时静默放行，不干扰其他对话
     if not has_any_pending(ev):
+        if pop_expired(ev):
+            return await bot.send("选择已超时（30 秒），请重新发送原命令。")
         return None
     got = pick_index(ev, text)
     if not got:
