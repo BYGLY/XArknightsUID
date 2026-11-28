@@ -112,6 +112,14 @@
         "need_admin": false
       },
       {
+        "name": "我的",
+        "desc": "当前账号指定干员的练度详情（技能/模组/信赖）",
+        "eg": "我的 能天使",
+        "need_ck": false,
+        "need_sk": true,
+        "need_admin": false
+      },
+      {
         "name": "立绘",
         "desc": "下载干员全部立绘（精英0/精英2/皮肤），原图发送",
         "eg": "立绘 能天使",

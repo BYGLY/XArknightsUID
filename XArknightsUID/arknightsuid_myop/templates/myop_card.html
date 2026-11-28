@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#05080c;font-family:"Noto Sans CJK SC","PingFang SC",sans-serif;color:#e9f4f2}
+.container{width:1000px;position:relative;overflow:hidden;
+  background:radial-gradient(800px 420px at 12% -6%, rgba(70,190,210,.20), transparent 62%),
+             radial-gradient(700px 380px at 96% 2%, rgba(140,120,255,.16), transparent 64%),
+             linear-gradient(180deg,#0c151b 0%,#06090d 100%)}
+.art{position:absolute;right:-140px;top:0;height:520px;opacity:.42;z-index:0;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 42%);
+  mask-image:linear-gradient(90deg,transparent 0%,#000 42%);
+  filter:drop-shadow(0 0 30px rgba(0,0,0,.6))}
+.container:after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(6,9,13,.94) 0%,rgba(6,9,13,.78) 42%,rgba(6,9,13,.25) 70%,transparent 88%)}
+.body{position:relative;z-index:2;padding:26px 28px 22px}
+.head{display:flex;align-items:flex-end;gap:12px}
+.t1{font-size:34px;font-weight:800;letter-spacing:.03em;
+  background:linear-gradient(100deg,#fff,#a9f6e2 55%,#8fa8ff);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.who{margin-left:auto;text-align:right;font-size:12.5px;color:#9fb7b2;line-height:1.8;
+  background:rgba(6,9,13,.55);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:6px 12px}
+.who b{color:#dff6f0;font-size:15px}
+.badge{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:6px;font-size:11px;
+  color:#0a1a16;background:linear-gradient(120deg,#9dfbe1,#67dcff);font-weight:700}
+.card{margin-top:16px;border-radius:16px;padding:18px;background:rgba(255,255,255,.045);
+  border:1px solid rgba(255,255,255,.09);display:flex;gap:18px;align-items:center}
+.avatar{width:96px;height:96px;border-radius:14px;object-fit:cover;border:1px solid rgba(255,255,255,.14)}
+.meta{display:flex;flex-direction:column;gap:6px}
+.nm{font-size:24px;font-weight:800;color:#f2fbff}
+.stars{color:#ffd76a;font-size:15px;letter-spacing:2px}
+.tags{display:flex;gap:8px;flex-wrap:wrap}
+.tag{font-size:12px;padding:2px 8px;border-radius:7px;color:#a9f6e2;
+  background:rgba(89,230,192,.10);border:1px solid rgba(89,230,192,.25)}
+.kv{margin-left:auto;display:grid;grid-template-columns:repeat(2,auto);gap:10px 26px;text-align:right;
+  background:rgba(6,9,13,.55);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px 16px}
+.kv div{font-size:12px;color:#7f9a97}
+.kv b{display:block;margin-top:3px;font-size:20px;color:#eaf7ff;font-weight:800}
+.sec{margin-top:20px;display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;color:#cfe9e4}
+.sec:before{content:"";width:4px;height:15px;border-radius:2px;background:#59e6c0}
+.skills{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:11px}
+.skill{display:flex;gap:10px;align-items:center;border-radius:12px;padding:10px 12px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.skill img{width:44px;height:44px;border-radius:9px;object-fit:cover;background:rgba(255,255,255,.06)}
+.skill .n{font-size:13.5px;font-weight:700;color:#dff6f0;line-height:1.35}
+.skill .l{margin-top:3px;font-size:11.5px;color:#59e6c0}
+.equips{display:flex;gap:10px;flex-wrap:wrap;margin-top:11px}
+.equip{font-size:12.5px;padding:7px 12px;border-radius:10px;color:#ffe6b0;
+  background:rgba(255,196,73,.08);border:1px solid rgba(255,196,73,.25)}
+.equip b{color:#ffd76a}
+.foot{margin-top:20px;display:flex;font-size:12px;color:#4f6b67}
+.foot .r{margin-left:auto}
+</style></head><body>
+<div class="container">
+  {% if art %}<img class="art" src="{{ art }}">{% endif %}
+  <div class="body">
+    <div class="head">
+      <div class="t1">干员详情</div>
+      <div class="who">
+        <b>{{ nick }}</b>{% if server %}<span class="badge">{{ server }}</span>{% endif %}<br>
+        UID {{ uid }}
+      </div>
+    </div>
+
+    <div class="card">
+      {% if avatar %}<img class="avatar" src="{{ avatar }}">{% endif %}
+      <div class="meta">
+        <div class="nm">{{ name }}</div>
+        <div class="stars">{% for _ in range(star) %}★{% endfor %}</div>
+        <div class="tags">
+          <span class="tag">{{ prof }}</span>
+          {% if sub %}<span class="tag">{{ sub }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="kv">
+        <div>等级<b>{% if phase >= 2 %}精II{% elif phase == 1 %}精I{% endif %} Lv.{{ level }}</b></div>
+        <div>潜能<b>{{ potential }}</b></div>
+        <div>信赖<b>{{ favor }}%</b></div>
+        <div>精英化<b>{% if phase >= 2 %}II{% elif phase == 1 %}I{% else %}—{% endif %}</b></div>
+      </div>
+    </div>
+
+    {% if skills %}
+    <div class="sec">技能</div>
+    <div class="skills">
+      {% for s in skills %}
+      <div class="skill">
+        {% if s.icon %}<img src="{{ s.icon }}">{% endif %}
+        <div>
+          <div class="n">{{ s.name }}</div>
+          <div class="l">专精 {{ s.level }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="sec">模组</div>
+    <div class="equips">
+      {% if equips %}
+        {% for e in equips %}<div class="equip">{{ e.name }} <b>Lv.{{ e.level }}</b></div>{% endfor %}
+      {% else %}
+        <div class="equip" style="opacity:.6">未开启模组</div>
+      {% endif %}
+    </div>
+
+    <div class="foot"><span>Power by GsCore &amp; Created By XArknightsUID</span><span class="r">{{ generated }}</span></div>
+  </div>
+</div>
+</body></html>
