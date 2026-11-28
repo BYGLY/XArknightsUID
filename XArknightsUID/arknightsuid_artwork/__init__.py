@@ -49,7 +49,22 @@ async def fetch_artworks(name: str) -> list[tuple[str, str]]:
     return result
 
 
+def _char_names() -> list[str]:
+    import json
+
+    from gsuid_core.data_store import get_res_path
+
+    try:
+        p = get_res_path() / "ArknightsUID" / "resource" / "gamedata" / "character_table.json"
+        tab = json.loads(p.read_text(encoding="utf-8"))
+        return [v["name"] for v in tab.values() if v.get("name") and v.get("profession") not in ("TOKEN", "TRAP", None)]
+    except Exception:
+        return []
+
+
 @sv_artwork.on_prefix("立绘")
+
+
 async def send_artwork(bot: Bot, ev: Event):
     name = (ev.text or "").strip()
     if name:
