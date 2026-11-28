@@ -41,6 +41,15 @@ def _load(name: str) -> dict:
     return data
 
 
+def _prts_file_url(fname: str) -> str:
+    """PRTS 文件直链（按 md5 分桶规则拼接）"""
+    import hashlib
+    from urllib.parse import quote
+
+    md5 = hashlib.md5(fname.encode("utf-8")).hexdigest()
+    return f"https://media.prts.wiki/{md5[0]}/{md5[:2]}/{quote(fname)}"
+
+
 async def _prts_images(files: list[str]) -> dict[str, str]:
     """批量取 PRTS 文件直链：File:xxx.png -> url"""
     if not files:
@@ -118,7 +127,12 @@ async def build_myop(uid: str, player_info, name: str, server: str, nick: str):
         if (getattr(eq, "locked", False) or (getattr(eq, "level", 0) or 0) <= 0):
             continue
         info = equip_tab.get(eq.id_) or {}
-        equips.append({"name": info.get("uniEquipName") or eq.id_, "level": eq.level})
+        eq_name = info.get("uniEquipName") or eq.id_
+        equips.append({
+            "name": eq_name,
+            "level": eq.level,
+            "icon": _prts_file_url(f"模组_{eq_name}.png"),
+        })
 
     # PRTS 图片：立绘 + 技能图标
     files = [f"立绘_{meta.get('name')}_2.png", f"立绘_{meta.get('name')}_1.png"]
@@ -135,6 +149,7 @@ async def build_myop(uid: str, player_info, name: str, server: str, nick: str):
         "name": meta.get("name") or name,
         "star": star,
         "prof": prof,
+        "prof_icon": _prts_file_url(f"图标_职业_{prof}.png") if prof else "",
         "sub": sub_cn,
         "art": art,
         "avatar": await get_char_avatar_b64(cid, None, meta.get("name")),
