@@ -254,33 +254,34 @@ async def _fetch_prts_detail(name: str) -> dict | None:
             i += 1
             continue
 
-        # 任意字段：th 标签 + 值（同行 td 或下一行首格）
-        if c0.name == "th":
-            label = re.sub(r"\[\s*展\s*开\s*\]|显示算法", "", head).strip()
+        # 任意字段：行内任意 th 作为标签，取其后 td 或下一行首格作为值
+        for idx, cell in enumerate(cells):
+            if cell.name != "th":
+                continue
+            raw_label = re.sub(r"\[\s*展\s*开\s*\]|显示算法", "", txt(cell)).strip()
+            # PRTS 会把公式塞进「效果」表头，标签只保留标准字段名
+            label = raw_label
+            for known in ("效果", "解锁方式", "获取条件", "备注", "行商售价", "描述"):
+                if raw_label.startswith(known):
+                    label = known
+                    break
+            if not label or label in ("描述",):
+                continue
             value = ""
-            if len(cells) > 1:
-                value = txt(cells[1])
+            if idx + 1 < len(cells) and cells[idx + 1].name == "td":
+                value = txt(cells[idx + 1])
             if not value and i + 1 < len(rows):
                 nxt = rows[i + 1].find_all(["th", "td"])
-                if nxt:
+                if nxt and nxt[0].name == "td":
                     value = txt(nxt[0])
             value = re.sub(r"R\(%\)", "", value)
             value = re.sub(r"\s+", " ", value).strip()
-            if "藏品符文" in value or not value:
-                if i + 1 < len(rows):
-                    nxt = rows[i + 1].find_all(["th", "td"])
-                    if nxt:
-                        alt = re.sub(r"\s+", " ", txt(nxt[0])).strip()
-                        if alt and "藏品符文" not in alt:
-                            value = alt
             if "藏品符文" in value:
                 value = ""
-            # 公式后缀
             if value and re.search(r"\+\d+%", value):
                 value += "（直接加算）"
-            if label and value and label not in ("效果", "解锁方式", "备注", "获取条件") or (label and value):
-                if value:
-                    cur["fields"].append({"k": label, "v": value})
+            if value and label and label not in [f["k"] for f in cur["fields"]]:
+                cur["fields"].append({"k": label, "v": value})
         i += 1
 
     # 稀有度：PRTS 分类 or 售价档位
