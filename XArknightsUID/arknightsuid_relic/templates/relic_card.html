@@ -24,20 +24,24 @@
   .head .t1 { font-size: 21px; color: #9fb0c6; letter-spacing: 3px; }
   .head .t2 { margin-top: 6px; font-size: 44px; font-family: "Glow Sans SC", "Noto Sans CJK SC", sans-serif;
               font-weight: 800; letter-spacing: 1px; }
-  .head .right { margin-left: auto; text-align: right; font-size: 17px; color: #93a3b8; line-height: 1.9; }
+  .head .right { margin-left: auto; flex: 0 0 auto; }
+  .rarity { white-space: nowrap; padding: 6px 16px; border-radius: 10px; font-size: 17px; font-weight: 700; letter-spacing: 1px; }
+  .rarity.NONE { color: #9fb0c6; border: 1px solid rgba(159,176,198,.45); background: rgba(159,176,198,.08); }
+  .rarity.RARE { color: #8fd2ff; border: 1px solid rgba(90,169,255,.5); background: rgba(90,169,255,.12); }
+  .rarity.SUPER_RARE { color: #ffd489; border: 1px solid rgba(255,196,73,.55); background: rgba(255,196,73,.12); }
   .badges { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 34px 6px; }
   .chip { padding: 7px 15px; border-radius: 12px; font-size: 16px; font-weight: 600;
           background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #d7e3f2; }
   .chip.SUPER_RARE { color: #ffd489; border-color: rgba(255,196,73,.5); background: rgba(255,196,73,.12); }
   .chip.RARE { color: #8fd2ff; border-color: rgba(90,169,255,.35); background: rgba(90,169,255,.12); }
   .chip.CURSE { color: #ff9db0; border-color: rgba(255,120,140,.45); background: rgba(255,120,140,.12); }
-  .chip.price { position: relative; display: inline-flex; align-items: center; justify-content: center;
-                padding: 0; width: 54px; height: 54px; border: none; background: none; box-shadow: none; }
-  .chip.price img.stone { width: 54px; height: 54px; object-fit: contain;
-                          filter: drop-shadow(0 3px 6px rgba(0,0,0,.45)); }
-  .chip.price b { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-                  font-family: "Glow Sans SC", "Noto Sans CJK SC", sans-serif; font-size: 17px; font-weight: 800;
-                  color: #2a1a06; text-shadow: 0 1px 0 rgba(255,255,255,.35); padding-top: 2px; }
+  .price-box { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .price-box img.stone { width: 34px; height: 34px; object-fit: contain;
+                         filter: drop-shadow(0 2px 5px rgba(0,0,0,.45)); }
+  .price-box b { font-family: "Glow Sans SC", "Noto Sans CJK SC", sans-serif; font-size: 18px; font-weight: 800; }
+  .price-low b { color: #8fd2ff; }
+  .price-mid b { color: #ffd489; }
+  .price-high b { color: #ff9db0; }
   .sec-title { padding: 26px 34px 12px; font-size: 20px; color: #a9b8cb; letter-spacing: 2px; }
   .cards { display: flex; flex-direction: column; gap: 14px; padding: 0 34px; }
   .card { border-radius: 18px; padding: 18px 22px; }
@@ -47,8 +51,10 @@
   .card .v { flex: 1; font-size: 18px; line-height: 1.7; color: #e6eef8; }
   .theme-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
   .theme-name { font-size: 21px; font-weight: 700; color: #dfe9f6; letter-spacing: .5px; }
-  .desc { margin: 18px 34px 0; }
-  .desc .v { font-size: 18px; line-height: 1.9; color: #d7e3f2; }
+  .desc { margin: 4px 34px 0; padding: 16px 20px; border-radius: 16px;
+          background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08);
+          border-left: 3px solid rgba(157,251,225,.55); }
+  .desc .v { font-size: 18.5px; line-height: 2.0; color: #dbe6f4; letter-spacing: .3px; }
   .foot { padding: 24px 34px 0; display: flex; font-size: 13px; color: #5f6f84; }
   .foot .r { margin-left: auto; }
 </style></head><body>
@@ -58,27 +64,27 @@
     <div>
       <div class="t1">收 藏 品</div>
       <div class="t2">{{ name }}</div>
-      <div class="themes-under">{% for t in themes %}<span>{{ t.theme }}</span>{% endfor %}</div>
+      <div class="themes-under">{% for t in themes %}<span>{{ t.theme }}{% if not loop.last %} · {% endif %}</span>{% endfor %}</div>
     </div>
     <div class="right">
-      {% for b in badges %}{% if not b.price %}<div>{{ b.k }}</div>{% endif %}{% endfor %}
+      {% for b in badges %}{% if not b.price %}<span class="rarity {{ b.c }}">{{ b.k }}</span>{% endif %}{% endfor %}
     </div>
   </div>
 
 
   {% if desc %}
-  <div class="sec-title">描 述</div>
+  <div class="sec-title">描述</div>
   <div class="desc"><div class="v">{{ desc }}</div></div>
   {% endif %}
 
-  <div class="sec-title">各 集 成 战 略</div>
+  <div class="sec-title">各集成战略</div>
   <div class="cards">
     {% for t in themes %}
     <div class="card glass">
       <div class="theme-head">
         <span class="theme-name">{{ t.theme }}</span>
         {% if t.badge %}<span class="chip">{{ t.badge }}</span>{% endif %}
-        {% if t.price %}<span class="chip price" style="margin-left:auto"><img class="stone" src="{{ stone_icon }}"><b>{{ t.price }}</b></span>{% endif %}
+        {% if t.price %}<span class="price-box {% if t.price >= 16 %}price-high{% elif t.price >= 9 %}price-mid{% else %}price-low{% endif %}" style="margin-left:auto"><img class="stone" src="{{ stone_icon }}"><b>{{ t.price }}</b></span>{% endif %}
       </div>
       {% if t.effect %}<div class="row"><span class="k">效果</span><span class="v">{{ t.effect }}</span></div>{% endif %}
       {% if t.unlock %}<div class="row"><span class="k">解锁方式</span><span class="v">{{ t.unlock }}</span></div>{% endif %}
