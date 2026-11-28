@@ -77,37 +77,65 @@ async def _fetch_items() -> dict[str, dict]:
             if alt == name and src:
                 icon = ("https:" + src) if src.startswith("//") else src
                 break
-        # 售价 / 效果
+        # 通用字段扫描：售价 / 效果 / 描述 / 备注
         price = 0
         effect = ""
         desc = ""
-        if len(rows) >= 3:
-            tds = rows[2].find_all("td")
-            if len(tds) >= 1:
-                mm = re.search(r"\d+", " ".join(tds[0].get_text(" ").split()))
-                if mm:
-                    price = int(mm.group(0))
-            if len(tds) >= 2:
-                # 效果单元格：第一个 <br> 前是效果，之后是描述
-                cell = tds[1]
-                parts = []
-                for el in cell.descendants:
-                    if getattr(el, "name", None) == "br":
-                        parts.append("\x00")
-                    elif isinstance(el, str):
-                        parts.append(str(el))
-                raw = "".join(parts)
-                chunks = [" ".join(x.split()) for x in raw.split("\x00") if x.strip()]
-                if chunks:
-                    effect = chunks[0]
-                    desc = " ".join(chunks[1:])
-        # 兜底：不同配件表格结构不一致，扫描所有行的「效果」th
-        if not effect:
-            for i, tr in enumerate(rows):
-                cells = tr.find_all(["th", "td"])
-                for idx, c in enumerate(cells):
-                    if c.name != "th" or "效果" not in " ".join(c.get_text(" ").split()):
-                        continue
+        notes: list[str] = []
+
+        def cell_split(td) -> tuple[str, str]:
+            b = td.find("b")
+            i = td.find("i")
+            eff = " ".join((b or td).get_text(" ").split()) if b else ""
+            de = " ".join(i.get_text(" ").split()) if i else ""
+            if not eff:
+                # 无 <b>：取 <br> 之前部分
+                raw = "".join(str(x) for x in td.children)
+                parts = raw.split("<br")
+                eff = " ".join(BeautifulSoup(parts[0], "lxml").get_text(" ").split())
+                if len(parts) > 1 and not de:
+                    de = " ".join(BeautifulSoup("<br".join(parts[1:]), "lxml").get_text(" ").split())
+            return eff, de
+
+        for i, tr in enumerate(rows):
+            cells = tr.find_all(["th", "td"])
+            for idx, c in enumerate(cells):
+                if c.name != "th":
+                    continue
+                label = " ".join(c.get_text(" ").split())
+                if label in ("售价", "价格"):
+                    val = ""
+                    if idx + 1 < len(cells) and cells[idx + 1].name == "td":
+                        val = " ".join(cells[idx + 1].get_text(" ").split())
+                    mm = re.search(r"\d+", val)
+                    if mm:
+                        price = int(mm.group(0))
+                elif label == "效果":
+                    td = None
+                    if idx + 1 < len(cells) and cells[idx + 1].name == "td":
+                        td = cells[idx + 1]
+                    elif i + 1 < len(rows):
+                        nxt = rows[i + 1].find_all(["th", "td"])
+                        if nxt:
+                            first = nxt[0]
+                            ftxt = " ".join(first.get_text(" ").split())
+                            if first.name == "td" and re.fullmatch(r"\d+", ftxt):
+                                if not price:
+                                    price = int(ftxt)
+                                if len(nxt) > 1 and nxt[1].name == "td":
+                                    td = nxt[1]
+                            elif first.name == "td":
+                                td = first
+                    if td is not None and re.fullmatch(r"\d+", " ".join(td.get_text(" ").split())):
+                        mm = re.search(r"\d+", td.get_text(" "))
+                        if mm and not price:
+                            price = int(mm.group(0))
+                        td = None
+                    if td is not None:
+                        eff, de = cell_split(td)
+                        effect = effect or eff
+                        desc = desc or de
+                elif label in ("备注", "描述"):
                     val = ""
                     if idx + 1 < len(cells) and cells[idx + 1].name == "td":
                         val = " ".join(cells[idx + 1].get_text(" ").split())
@@ -116,12 +144,19 @@ async def _fetch_items() -> dict[str, dict]:
                         if nxt and nxt[0].name == "td":
                             val = " ".join(nxt[0].get_text(" ").split())
                     if val:
-                        parts2 = [x.strip() for x in val.split("\x00") if x.strip()]
-                        effect = parts2[0] if parts2 else val
-                        if len(parts2) > 1 and not desc:
-                            desc = " ".join(parts2[1:])
+                        if label == "描述":
+                            desc = desc or val
+                        else:
+                            notes.append(val)
+
+        if not price:
+            for tr in rows[1:5]:
+                for td in tr.find_all("td"):
+                    txt = " ".join(td.get_text(" ").split())
+                    if re.fullmatch(r"\d+", txt):
+                        price = int(txt)
                         break
-                if effect:
+                if price:
                     break
 
         fields = []
@@ -131,6 +166,9 @@ async def _fetch_items() -> dict[str, dict]:
             fields.append({"k": "效果", "v": _colorize(effect)})
         if desc:
             fields.append({"k": "描述", "v": _colorize(desc)})
+        if notes:
+            fields.append({"k": "备注", "v": _colorize("\n".join(dict.fromkeys(notes)))})
+
         items[name] = {"name": name, "cat": cat, "icon": icon, "fields": fields, "price": price}
     return items
 
