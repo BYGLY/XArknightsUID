@@ -198,6 +198,14 @@
         "need_ck": false,
         "need_sk": false,
         "need_admin": false
+      },
+      {
+        "name": "公招识别",
+        "desc": "发送公开招募截图，OCR 自动识别标签并计算（需 rapidocr_onnxruntime）",
+        "eg": "公招识别 + 截图",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
       }
     ]
   },

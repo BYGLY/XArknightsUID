@@ -176,9 +176,90 @@ async def _render(selected: list[str], rows: list[dict], all_tags: list[str]) ->
     return await render_html(TEMPLATE_DIR, "recruit_card.html", ctx)
 
 
+async def _image_bytes(ev: Event) -> bytes | None:
+    """取消息里的第一张图片"""
+    try:
+        url = (ev.image or "").strip()
+        if not url and ev.image_list:
+            first = ev.image_list[0]
+            url = first if isinstance(first, str) else (first or {}).get("url") or ""
+        if not url:
+            return None
+        from gsuid_core.utils.image.image_tools import change_ev_image_to_bytes
+
+        return await change_ev_image_to_bytes(url)
+    except Exception as e:
+        logger.warning(f"[XArknightsUID·公招] 图片获取失败: {e}")
+        return None
+
+
+def _combo_rows(ops: dict[str, dict], tags: list[str]) -> list[dict]:
+    """超过 3 个标签时：对每个 3 标签组合列出交集干员"""
+    from itertools import combinations
+
+    rows: list[dict] = []
+    for combo in combinations(tags, 3):
+        rset = set(combo)
+        members = []
+        for name, op in ops.items():
+            if not rset <= op["tags"]:
+                continue
+            if op["star"] == 6 and "高级资深干员" not in rset:
+                continue
+            members.append((name, op))
+        if not members:
+            continue
+        members.sort(key=lambda x: (-x[1]["star"], x[0]))
+        weights = [STAR_WEIGHT.get(o["star"], o["star"]) for _, o in members]
+        rows.append({"tag_tuple": combo, "ops": members, "score": sum(weights) / len(weights)})
+    rows.sort(key=lambda x: (-x["score"], len(x["ops"])))
+    return rows
+
+
+async def _recognize(bot: Bot, ev: Event):
+    """截图 OCR → 标签 → 计算渲染"""
+    from ..utils.recruit_ocr import available, match_tags, ocr_texts
+
+    if not available():
+        return await bot.send("未安装 OCR 依赖（rapidocr_onnxruntime），无法识别截图")
+    img = await _image_bytes(ev)
+    if not img:
+        return await bot.send("请把公开招募界面截图和命令一起发送，例如：ark公招识别 + 图片")
+    ops, all_tags = await _fetch_data()
+    if not ops:
+        return await bot.send("公开招募数据获取失败，请稍后再试")
+    import asyncio as _aio
+
+    try:
+        texts = await _aio.to_thread(ocr_texts, img)
+    except Exception as e:
+        logger.exception(f"[XArknightsUID·公招] OCR 失败: {e}")
+        return await bot.send("截图识别失败，请换一张更清晰的截图重试")
+    tags = match_tags(texts, all_tags + sorted(SPECIAL))
+    if not tags:
+        return await bot.send("未能从截图中识别出公开招募标签，请确认截图包含「职业需求」标签区域")
+
+    if len(tags) <= 3:
+        rows = _calc_rows(ops, tags)
+    else:
+        rows = _combo_rows(ops, tags)
+    if not rows:
+        return await bot.send("识别到标签：" + "、".join(tags) + "\n但没有可锁定的干员组合")
+
+    await bot.send("识别到标签：" + "、".join(tags) + ("（超过 3 个，按 3 标签组合展示）" if len(tags) > 3 else ""))
+    await bot.send(await _render(tags, rows, all_tags))
+
+
+@sv_ark_recruit.on_command(("公招识别", "识别公招", "公招扫图"))
+async def send_recruit_ocr(bot: Bot, ev: Event):
+    await _recognize(bot, ev)
+
+
 @sv_ark_recruit.on_command(("公招", "公开招募", "招募"))
 async def send_recruit(bot: Bot, ev: Event):
     raw = (ev.text or "").strip()
+    if not raw and (ev.image or ev.image_list):
+        return await _recognize(bot, ev)
     if raw in ("刷新", "更新", "refresh"):
         ops, tags = await _fetch_data(force=True)
         if not ops:
