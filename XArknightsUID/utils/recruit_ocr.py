@@ -95,7 +95,7 @@ def ocr_texts(img_bytes: bytes) -> list[str]:
         env = dict(os.environ)
         env.setdefault("OMP_NUM_THREADS", "2")
         cmd = [sys.executable, "-c", _SCRIPT, path]
-        jp = _jp_model_path()
+        jp = ensure_jp_model()
         if jp:
             cmd.append(jp)
         proc = subprocess.run(
