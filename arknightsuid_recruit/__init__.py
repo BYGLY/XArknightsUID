@@ -144,7 +144,13 @@ RARITY_COLOR = {1: "#9fb0c6", 2: "#9be59b", 3: "#8fd2ff", 4: "#b18cff", 5: "#ffd
 
 async def _render(selected: list[str], rows: list[dict], all_tags: list[str]) -> bytes:
     ctx = {
-        "tags": [{"k": t, "special": t in SPECIAL} for t in selected],
+        "tags": [
+            {
+                "k": t,
+                "kind": ("hi" if t == "高级资深干员" else ("senior" if t == "资深干员" else "")),
+            }
+            for t in selected
+        ],
         "rows": [
             {
                 "label": " + ".join(row["tag_tuple"]),
