@@ -20,6 +20,10 @@ PAGE = "公开招募"
 
 SPECIAL = {"高级资深干员": 6, "资深干员": 5}
 
+# 内存缓存：TTL 内直接复用；拉取失败时回退到上次成功的数据（避免 PRTS 抖动）
+_CACHE_TTL = 30 * 60
+_CACHE: dict = {"ts": 0.0, "tag_ops": {}, "rarity": {}}
+
 
 def _avatar_url(name: str) -> str:
     fn = f"头像_{name}.png"
@@ -27,8 +31,8 @@ def _avatar_url(name: str) -> str:
     return f"https://media.prts.wiki/{md5[0]}/{md5[:2]}/{urllib.parse.quote(fn)}"
 
 
-async def _fetch_data() -> tuple[dict[str, set[str]], dict[str, int]]:
-    """从 PRTS Cargo 表拉取公开招募干员与标签数据（实时，不缓存）"""
+async def _fetch_network() -> tuple[dict[str, set[str]], dict[str, int]]:
+    """从 PRTS Cargo 表拉取公开招募干员与标签数据"""
     params = {
         "action": "cargoquery",
         "format": "json",
@@ -70,6 +74,30 @@ async def _fetch_data() -> tuple[dict[str, set[str]], dict[str, int]]:
     return tag_ops, rarity
 
 
+async def _fetch_data(force: bool = False) -> tuple[dict[str, set[str]], dict[str, int]]:
+    """带 30 分钟内存缓存；失败时回退上次成功数据。新干员进入公招池后 TTL 到期自动可见。"""
+    now = time.time()
+    cached_tags = _CACHE.get("tag_ops") or {}
+    cached_rarity = _CACHE.get("rarity") or {}
+    if not force and cached_tags and now - _CACHE.get("ts", 0) < _CACHE_TTL:
+        return cached_tags, cached_rarity
+    try:
+        tag_ops, rarity = await _fetch_network()
+    except Exception as e:
+        logger.warning(f"[XArknightsUID·公招] 拉取失败: {e}")
+        tag_ops, rarity = {}, {}
+    if tag_ops:
+        _CACHE["tag_ops"] = tag_ops
+        _CACHE["rarity"] = rarity
+        _CACHE["ts"] = now
+        logger.info(f"[XArknightsUID·公招] 数据已刷新：{len(rarity)} 名干员 / {len(tag_ops)} 个标签")
+        return tag_ops, rarity
+    if cached_tags:
+        logger.warning("[XArknightsUID·公招] 使用缓存数据（拉取失败）")
+        return cached_tags, cached_rarity
+    return {}, {}
+
+
 def _split_tags(raw: str) -> list[str]:
     parts = re.split(r"[\s,，、/]+", raw or "")
     return [p for p in (x.strip() for x in parts) if p]
@@ -106,6 +134,13 @@ async def _render(tags: list[str], tag_groups: list[dict], all_tags: list[str]) 
 @sv_ark_recruit.on_command(("公招", "公开招募", "招募"))
 async def send_recruit(bot: Bot, ev: Event):
     raw = (ev.text or "").strip()
+    if raw in ("刷新", "更新", "refresh"):
+        tag_ops, rarity = await _fetch_data(force=True)
+        if not tag_ops:
+            return await bot.send("刷新失败：公开招募数据获取失败，请稍后再试")
+        return await bot.send(
+            f"已刷新公开招募数据：{len(rarity)} 名干员、{len(tag_ops)} 个标签"
+        )
     tag_ops, rarity = await _fetch_data()
     if not tag_ops:
         return await bot.send("公开招募数据获取失败，请稍后再试")
