@@ -190,6 +190,14 @@
         "need_ck": false,
         "need_sk": false,
         "need_admin": false
+      },
+      {
+        "name": "公招",
+        "desc": "公开招募标签组合计算（如 输出 近战位）",
+        "eg": "公招 输出 近战位",
+        "need_ck": false,
+        "need_sk": false,
+        "need_admin": false
       }
     ]
   },

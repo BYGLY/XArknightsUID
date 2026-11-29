@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { background:#0b0e13; font-family:"Noto Sans CJK SC","Source Han Sans CN",sans-serif; }
+  .container { width:1000px; color:#eef2f8; padding-bottom:26px;
+    background:
+      radial-gradient(1200px 520px at 8% -10%, rgba(90,169,255,.24), transparent 62%),
+      radial-gradient(900px 460px at 94% 2%, rgba(53,211,154,.18), transparent 64%),
+      linear-gradient(180deg,#151a23 0%,#0d1117 100%); }
+  .head { padding:28px 34px 10px; }
+  .t1 { font-size:20px; color:#9fb0c6; letter-spacing:2px; }
+  .t2 { margin-top:6px; font-size:40px; font-weight:800; letter-spacing:1px;
+        font-family:"Glow Sans SC","Noto Sans CJK SC",sans-serif; }
+  .tags { display:flex; flex-wrap:wrap; gap:10px; padding:14px 34px 6px; }
+  .tag { padding:8px 18px; border-radius:12px; font-size:18px; font-weight:700;
+         color:#8fd2ff; border:1px solid rgba(90,169,255,.45); background:rgba(90,169,255,.12); }
+  .tag.special { color:#ffd489; border-color:rgba(255,196,73,.55); background:rgba(255,196,73,.12); }
+  .summary { padding:12px 34px 4px; font-size:16px; color:#93a3b8; }
+  .summary b { color:#ffd489; }
+  .group { margin:18px 34px 0; border-radius:18px; padding:16px 20px;
+           background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.10); }
+  .ghead { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .stars { font-size:20px; letter-spacing:2px; color:#ffd489; }
+  .stars.s6 { color:#ff8a5c; } .stars.s5 { color:#ffd489; } .stars.s4 { color:#b18cff; }
+  .stars.s3 { color:#8fd2ff; } .stars.s2 { color:#9be59b; } .stars.s1 { color:#9fb0c6; }
+  .cnt { font-size:14px; color:#7d8a9c; }
+  .grid { display:grid; grid-template-columns:repeat(8,1fr); gap:12px 10px; }
+  .op { display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .op img { width:64px; height:64px; border-radius:14px; object-fit:cover;
+            background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10); }
+  .op span { font-size:14px; color:#dbe6f4; text-align:center; }
+  .empty { padding:20px 34px; font-size:18px; color:#ff9db0; }
+  .foot { padding:22px 34px 0; display:flex; font-size:12px; color:#5f6f84; }
+  .foot .r { margin-left:auto; }
+</style></head><body>
+<div class="container">
+  <div class="head">
+    <div class="t1">公 开 招 募</div>
+    <div class="t2">标签组合计算</div>
+  </div>
+  <div class="tags">
+    {% for t in tags %}<span class="tag{% if t.special %} special{% endif %}">{{ t.k }}</span>{% endfor %}
+  </div>
+  <div class="summary">可能出现的干员共 <b>{{ total }}</b> 名{% if total %}，按稀有度分组{% endif %}</div>
+
+  {% if total %}
+    {% for g in groups %}
+    <div class="group">
+      <div class="ghead"><span class="stars s{{ g.star }}">{{ g.stars }}</span><span class="cnt">{{ g.ops|length }} 名</span></div>
+      <div class="grid">
+        {% for op in g.ops %}<div class="op"><img src="{{ op.avatar }}"><span>{{ op.name }}</span></div>{% endfor %}
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+    <div class="empty">没有符合条件的干员，请尝试减少标签或更换组合</div>
+  {% endif %}
+
+  <div class="foot"><span>Power by GsCore &amp; Created By XArknightsUID</span><span class="r">{{ generated }}</span></div>
+</div>
+</body></html>

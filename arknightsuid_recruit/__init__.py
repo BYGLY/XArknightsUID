@@ -1,0 +1,130 @@
+"""ark公招：公开招募标签组合计算。"""
+import hashlib
+import re
+import time
+import urllib.parse
+from pathlib import Path
+
+import httpx
+from gsuid_core.bot import Bot
+from gsuid_core.logger import logger
+from gsuid_core.models import Event
+from gsuid_core.sv import SV
+
+from ..arknightsuid_card.render_utils import render_html
+
+sv_ark_recruit = SV("ark公招", priority=4)
+TEMPLATE_DIR = Path(__file__).parent / "templates"
+API = "https://m.prts.wiki/api.php"
+PAGE = "公开招募"
+
+SPECIAL = {"高级资深干员": 6, "资深干员": 5}
+
+
+def _avatar_url(name: str) -> str:
+    fn = f"头像_{name}.png"
+    md5 = hashlib.md5(fn.encode()).hexdigest()
+    return f"https://media.prts.wiki/{md5[0]}/{md5[:2]}/{urllib.parse.quote(fn)}"
+
+
+async def _fetch_data() -> tuple[dict[str, set[str]], dict[str, int]]:
+    """从 PRTS Cargo 表拉取公开招募干员与标签数据（实时，不缓存）"""
+    params = {
+        "action": "cargoquery",
+        "format": "json",
+        "tables": "chara,char_obtain",
+        "limit": "5000",
+        "fields": "chara.profession,chara.position,chara.rarity,chara.tag,chara.cn,char_obtain.obtainMethod",
+        "where": 'char_obtain.obtainMethod like "%公开招募%" AND chara.charIndex>0',
+        "join_on": "chara._pageName=char_obtain._pageName",
+    }
+    async with httpx.AsyncClient(timeout=60, follow_redirects=True,
+                                 headers={"User-Agent": "Mozilla/5.0 XArknightsUID"}) as c:
+        r = await c.get(API, params=params)
+    try:
+        rows = r.json().get("cargoquery") or []
+    except Exception:
+        return {}, {}
+    tag_ops: dict[str, set[str]] = {}
+    rarity: dict[str, int] = {}
+    for row in rows:
+        t = row.get("title") or {}
+        name = (t.get("cn") or "").strip()
+        if not name:
+            continue
+        try:
+            star = int(t.get("rarity") or 0) + 1
+        except Exception:
+            star = 0
+        rarity[name] = star
+        base_tags = set()
+        for k in ("tag",):
+            for x in (t.get(k) or "").split():
+                base_tags.add(x)
+        for k in ("profession", "position"):
+            v = (t.get(k) or "").strip()
+            if v:
+                base_tags.add(v)
+        for tg in base_tags:
+            tag_ops.setdefault(tg, set()).add(name)
+    return tag_ops, rarity
+
+
+def _split_tags(raw: str) -> list[str]:
+    parts = re.split(r"[\s,，、/]+", raw or "")
+    return [p for p in (x.strip() for x in parts) if p]
+
+
+async def _render(tags: list[str], groups: dict[int, list[str]], all_tags: list[str]) -> bytes:
+    ctx = {
+        "tags": [{"k": t, "special": t in SPECIAL} for t in tags],
+        "groups": [
+            {"star": s, "stars": "★" * s, "ops": [{"name": n, "avatar": _avatar_url(n)} for n in ops]}
+            for s, ops in sorted(groups.items(), reverse=True)
+        ],
+        "total": sum(len(v) for v in groups.values()),
+        "all_tags": all_tags,
+        "generated": time.strftime("%Y-%m-%d %H:%M"),
+    }
+    return await render_html(TEMPLATE_DIR, "recruit_card.html", ctx)
+
+
+@sv_ark_recruit.on_command(("公招", "公开招募", "招募"))
+async def send_recruit(bot: Bot, ev: Event):
+    raw = (ev.text or "").strip()
+    tag_ops, rarity = await _fetch_data()
+    if not tag_ops:
+        return await bot.send("公开招募数据获取失败，请稍后再试")
+    all_tags = sorted(tag_ops)
+    tags = _split_tags(raw)
+    if not tags:
+        return await bot.send(
+            "用法：ark公招 标签1 标签2 …（最多 3 个）\n可用标签：" + "、".join(all_tags)
+        )
+    unknown = [t for t in tags if t not in tag_ops and t not in SPECIAL]
+    if unknown:
+        return await bot.send(
+            "无法识别的标签：" + "、".join(unknown) + "\n可用标签：" + "、".join(all_tags + list(SPECIAL))
+        )
+    if len(tags) > 3:
+        return await bot.send("最多选择 3 个标签")
+
+    normal = [t for t in tags if t not in SPECIAL]
+    pool: set[str] | None = None
+    for t in normal:
+        pool = set(tag_ops[t]) if pool is None else (pool & tag_ops[t])
+    pool = pool if pool is not None else set(rarity)
+
+    if "高级资深干员" in tags:
+        pool = {n for n in pool if rarity.get(n) == 6}
+    elif "资深干员" in tags:
+        pool = {n for n in pool if rarity.get(n) == 5}
+    else:
+        pool = {n for n in pool if rarity.get(n, 0) <= 4}
+
+    groups: dict[int, list[str]] = {}
+    for n in sorted(pool, key=lambda x: (-rarity.get(x, 0), x)):
+        groups.setdefault(rarity.get(n, 0), []).append(n)
+
+    img = await _render(tags, groups, all_tags + ["资深干员", "高级资深干员"])
+    await bot.send(img)
