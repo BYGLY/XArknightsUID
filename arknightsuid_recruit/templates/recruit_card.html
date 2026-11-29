@@ -20,7 +20,9 @@
   .summary b { color:#ffd489; }
   .group { margin:18px 34px 0; border-radius:18px; padding:16px 20px;
            background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.10); }
-  .ghead { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .ghead { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+  .glabel { font-size:19px; font-weight:800; color:#8fd2ff; letter-spacing:.5px; }
+  .starrow { display:flex; align-items:center; gap:10px; margin:8px 0 8px; }
   .stars { font-size:20px; letter-spacing:2px; color:#ffd489; }
   .stars.s6 { color:#ff8a5c; } .stars.s5 { color:#ffd489; } .stars.s4 { color:#b18cff; }
   .stars.s3 { color:#8fd2ff; } .stars.s2 { color:#9be59b; } .stars.s1 { color:#9fb0c6; }
@@ -42,15 +44,21 @@
   <div class="tags">
     {% for t in tags %}<span class="tag{% if t.special %} special{% endif %}">{{ t.k }}</span>{% endfor %}
   </div>
-  <div class="summary">可能出现的干员共 <b>{{ total }}</b> 名{% if total %}，按稀有度分组{% endif %}</div>
+  <div class="summary">可能出现的干员共 <b>{{ total }}</b> 名{% if total %}，含组合与单词条结果{% endif %}</div>
 
   {% if total %}
-    {% for g in groups %}
+    {% for g in tag_groups %}
     <div class="group">
-      <div class="ghead"><span class="stars s{{ g.star }}">{{ g.stars }}</span><span class="cnt">{{ g.ops|length }} 名</span></div>
-      <div class="grid">
-        {% for op in g.ops %}<div class="op"><img src="{{ op.avatar }}"><span>{{ op.name }}</span></div>{% endfor %}
+      <div class="ghead">
+        <span class="glabel">{{ g.tags|join(' + ') }}</span>
+        <span class="cnt">{{ g.count }} 名</span>
       </div>
+      {% for sg in g.stars %}
+      <div class="starrow"><span class="stars s{{ sg.star }}">{{ sg.icons }}</span><span class="cnt">{{ sg.ops|length }} 名</span></div>
+      <div class="grid">
+        {% for op in sg.ops %}<div class="op"><img src="{{ op.avatar }}"><span>{{ op.name }}</span></div>{% endfor %}
+      </div>
+      {% endfor %}
     </div>
     {% endfor %}
   {% else %}

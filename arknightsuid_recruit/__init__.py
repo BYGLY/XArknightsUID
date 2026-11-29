@@ -75,14 +75,25 @@ def _split_tags(raw: str) -> list[str]:
     return [p for p in (x.strip() for x in parts) if p]
 
 
-async def _render(tags: list[str], groups: dict[int, list[str]], all_tags: list[str]) -> bytes:
+def tgroups_ctx(tag_groups: list[dict]) -> list[dict]:
+    out = []
+    for g in tag_groups:
+        out.append({
+            "tags": g["tags"],
+            "count": len(g["ops"]),
+            "stars": [
+                {"star": st, "icons": "★" * st, "ops": [{"name": n, "avatar": _avatar_url(n)} for n in ops]}
+                for st, ops in sorted(g["stars"].items(), reverse=True)
+            ],
+        })
+    return out
+
+
+async def _render(tags: list[str], tag_groups: list[dict], all_tags: list[str]) -> bytes:
     ctx = {
         "tags": [{"k": t, "special": t in SPECIAL} for t in tags],
-        "groups": [
-            {"star": s, "stars": "★" * s, "ops": [{"name": n, "avatar": _avatar_url(n)} for n in ops]}
-            for s, ops in sorted(groups.items(), reverse=True)
-        ],
-        "total": sum(len(v) for v in groups.values()),
+        "tag_groups": tgroups_ctx(tag_groups),
+        "total": sum(len(g["ops"]) for g in tag_groups),
         "all_tags": all_tags,
         "generated": time.strftime("%Y-%m-%d %H:%M"),
     }
@@ -110,21 +121,44 @@ async def send_recruit(bot: Bot, ev: Event):
         return await bot.send("最多选择 3 个标签")
 
     normal = [t for t in tags if t not in SPECIAL]
-    pool: set[str] | None = None
-    for t in normal:
-        pool = set(tag_ops[t]) if pool is None else (pool & tag_ops[t])
-    pool = pool if pool is not None else set(rarity)
 
-    if "高级资深干员" in tags:
-        pool = {n for n in pool if rarity.get(n) == 6}
-    elif "资深干员" in tags:
-        pool = {n for n in pool if rarity.get(n) == 5}
+    def rarity_filter(pool: set[str]) -> set[str]:
+        if "高级资深干员" in tags:
+            return {n for n in pool if rarity.get(n) == 6}
+        if "资深干员" in tags:
+            return {n for n in pool if rarity.get(n) == 5}
+        return {n for n in pool if rarity.get(n, 0) <= 4}
+
+    def make_group(label_tags: list[str], pool: set[str]) -> dict:
+        pool = rarity_filter(pool)
+        stars: dict[int, list[str]] = {}
+        for n in sorted(pool, key=lambda x: (-rarity.get(x, 0), x)):
+            stars.setdefault(rarity.get(n, 0), []).append(n)
+        return {"tags": label_tags, "ops": pool, "stars": stars}
+
+    tag_groups: list[dict] = []
+    # 多标签：先出交集组，再逐个单词条组
+    if len(normal) > 1:
+        inter: set[str] | None = None
+        for t in normal:
+            inter = set(tag_ops[t]) if inter is None else (inter & tag_ops[t])
+        if inter:
+            g = make_group(normal, inter)
+            if g["ops"]:
+                tag_groups.append(g)
+        for t in normal:
+            g = make_group([t], set(tag_ops[t]))
+            if g["ops"]:
+                tag_groups.append(g)
+    elif len(normal) == 1:
+        g = make_group([normal[0]], set(tag_ops[normal[0]]))
+        if g["ops"]:
+            tag_groups.append(g)
     else:
-        pool = {n for n in pool if rarity.get(n, 0) <= 4}
+        # 只有资质标签（资深/高资）
+        g = make_group(tags, set(rarity))
+        if g["ops"]:
+            tag_groups.append(g)
 
-    groups: dict[int, list[str]] = {}
-    for n in sorted(pool, key=lambda x: (-rarity.get(x, 0), x)):
-        groups.setdefault(rarity.get(n, 0), []).append(n)
-
-    img = await _render(tags, groups, all_tags + ["资深干员", "高级资深干员"])
+    img = await _render(tags, tag_groups, all_tags + ["资深干员", "高级资深干员"])
     await bot.send(img)
