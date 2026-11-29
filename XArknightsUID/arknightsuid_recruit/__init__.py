@@ -159,6 +159,8 @@ def _calc_rows(ops: dict[str, dict], selected: list[str]) -> list[dict]:
 
 
 # 标签配色分组（渲染用）
+_TAG_ORDER = {"hi": 0, "senior": 1, "blue": 2, "purple": 3, "": 4, "gray": 5}
+
 PURPLE_TAGS = {"控场", "爆发", "支援", "快速复活", "位移", "召唤", "元素", "削弱", "特种"}
 
 
@@ -182,7 +184,7 @@ async def _render(selected: list[str], rows: list[dict], all_tags: list[str]) ->
     ctx = {
         "tags": [
             {"k": t, "kind": _tag_kind(t)}
-            for t in ([x for x in selected if x != "新手"] + [x for x in selected if x == "新手"])
+            for t in sorted(selected, key=lambda x: _TAG_ORDER.get(_tag_kind(x), 3))
         ],
         "rows": [
             {
