@@ -139,6 +139,23 @@ def _calc_rows(ops: dict[str, dict], selected: list[str]) -> list[dict]:
     return rows
 
 
+# 标签配色分组（渲染用）
+PURPLE_TAGS = {"控场", "爆发", "支援", "快速复活", "位移", "召唤", "元素", "削弱", "特种"}
+
+
+def _tag_kind(tag: str) -> str:
+    if tag == "高级资深干员":
+        return "hi"
+    if tag == "资深干员":
+        return "senior"
+    if tag == "支援机械":
+        return "blue"
+    if tag == "新手":
+        return "gray"
+    if tag in PURPLE_TAGS:
+        return "purple"
+    return ""
+
 RARITY_COLOR = {1: "#9fb0c6", 2: "#9be59b", 3: "#8fd2ff", 4: "#b18cff", 5: "#ffd489", 6: "#ff8a5c"}
 
 
@@ -147,7 +164,7 @@ async def _render(selected: list[str], rows: list[dict], all_tags: list[str]) ->
         "tags": [
             {
                 "k": t,
-                "kind": ("hi" if t == "高级资深干员" else ("senior" if t == "资深干员" else "")),
+                "kind": _tag_kind(t),
             }
             for t in selected
         ],
