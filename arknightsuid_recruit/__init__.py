@@ -116,6 +116,21 @@ def _subsets(items: list[str]) -> list[tuple[str, ...]]:
     return out
 
 
+def _sort_rows(rows: list[dict]) -> list[dict]:
+    def rank(row: dict) -> int:
+        tags = set(row["tag_tuple"])
+        if "高级资深干员" in tags:
+            return 0
+        if "资深干员" in tags:
+            return 1
+        if len(tags) >= 2:
+            return 2
+        return 3
+
+    rows.sort(key=lambda r: (rank(r), -r["score"], len(r["ops"])))
+    return rows
+
+
 def _calc_rows(ops: dict[str, dict], selected: list[str]) -> list[dict]:
     """wiki 算法：对每个选中标签的子集 r，收集「标签集包含 r」的干员；6★ 要求 r 含高级资深"""
     rows: list[dict] = []
@@ -135,8 +150,7 @@ def _calc_rows(ops: dict[str, dict], selected: list[str]) -> list[dict]:
         weights = [STAR_WEIGHT.get(o["star"], o["star"]) for _, o in members]
         score = sum(weights) / len(weights)
         rows.append({"tag_tuple": r, "ops": members, "score": score})
-    rows.sort(key=lambda x: (-x["score"], len(x["ops"])))
-    return rows
+    return _sort_rows(rows)
 
 
 # 标签配色分组（渲染用）
@@ -231,8 +245,7 @@ def _combo_rows(ops: dict[str, dict], tags: list[str]) -> list[dict]:
             weights = [STAR_WEIGHT.get(o["star"], o["star"]) for _, o in members]
             rows.append({"tag_tuple": combo, "ops": members,
                          "score": sum(weights) / len(weights)})
-    rows.sort(key=lambda x: (-x["score"], len(x["ops"])))
-    return rows
+    return _sort_rows(rows)
 
 
 async def _recognize(bot: Bot, ev: Event):
