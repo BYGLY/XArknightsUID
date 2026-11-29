@@ -15,9 +15,39 @@ _SCRIPT = r"""
 import json, sys
 from rapidocr_onnxruntime import RapidOCR
 path = sys.argv[1]
-res, _ = RapidOCR()(path)
-print(json.dumps([str(x[1]) for x in (res or []) if len(x) > 1 and x[1]], ensure_ascii=False))
+jp_model = sys.argv[2] if len(sys.argv) > 2 else ""
+out = []
+try:
+    res, _ = RapidOCR()(path)
+    out += [str(x[1]) for x in (res or []) if len(x) > 1 and x[1]]
+except Exception:
+    pass
+if jp_model:
+    try:
+        res2, _ = RapidOCR(rec_model_path=jp_model)(path)
+        out += [str(x[1]) for x in (res2 or []) if len(x) > 1 and x[1]]
+    except Exception:
+        pass
+# 去重保序
+seen, uniq = set(), []
+for t in out:
+    if t not in seen:
+        seen.add(t)
+        uniq.append(t)
+print(json.dumps(uniq, ensure_ascii=False))
 """
+
+JP_REC_MODEL = "ocr/japan_PP-OCRv4_rec_mobile.onnx"
+
+
+def _jp_model_path() -> str:
+    try:
+        from .resource.RESOURCE_PATH import RESOURCE_PATH
+
+        p = RESOURCE_PATH / JP_REC_MODEL
+        return str(p) if p.exists() else ""
+    except Exception:
+        return ""
 
 
 def available() -> bool:
@@ -46,8 +76,12 @@ def ocr_texts(img_bytes: bytes) -> list[str]:
             f.write(img_bytes)
         env = dict(os.environ)
         env.setdefault("OMP_NUM_THREADS", "2")
+        cmd = [sys.executable, "-c", _SCRIPT, path]
+        jp = _jp_model_path()
+        if jp:
+            cmd.append(jp)
         proc = subprocess.run(
-            [sys.executable, "-c", _SCRIPT, path],
+            cmd,
             capture_output=True,
             timeout=180,
             env=env,
@@ -76,7 +110,8 @@ JP_TAGS = {
     "治療": "治疗", "回復": "治疗",
     "支援": "支援", "制御": "控场", "高速再配置": "快速复活",
     "爆発": "爆发", "元素": "元素", "ロボット": "支援机械",
-    "初心者": "新手", "エリート": "资深干员", "上級エリート": "高级资深干员",
+    "初期": "新手", "初心者": "新手", "ルーキー": "新手",
+    "エリート": "资深干员", "上級エリート": "高级资深干员",
 }
 
 
