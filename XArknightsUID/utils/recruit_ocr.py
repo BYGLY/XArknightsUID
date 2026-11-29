@@ -38,14 +38,32 @@ print(json.dumps(uniq, ensure_ascii=False))
 """
 
 JP_REC_MODEL = "ocr/japan_PP-OCRv4_rec_mobile.onnx"
+JP_REC_URL = (
+    "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/master/"
+    "onnx/PP-OCRv4/rec/japan_PP-OCRv4_rec_mobile.onnx"
+)
 
 
-def _jp_model_path() -> str:
+def ensure_jp_model() -> str:
+    """日文识别模型缺失时自动从 ModelScope 下载（约 9.7MB）"""
     try:
         from .resource.RESOURCE_PATH import RESOURCE_PATH
 
         p = RESOURCE_PATH / JP_REC_MODEL
-        return str(p) if p.exists() else ""
+        if p.exists() and p.stat().st_size > 1_000_000:
+            return str(p)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        import httpx
+
+        tmp = p.with_suffix(".part")
+        with httpx.stream("GET", JP_REC_URL, timeout=90, follow_redirects=True,
+                          headers={"User-Agent": "Mozilla/5.0 XArknightsUID"}) as r:
+            r.raise_for_status()
+            with open(tmp, "wb") as f:
+                for chunk in r.iter_bytes():
+                    f.write(chunk)
+        tmp.replace(p)
+        return str(p)
     except Exception:
         return ""
 
