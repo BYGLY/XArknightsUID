@@ -21,7 +21,7 @@ PAGE = "公开招募"
 SPECIAL = {"高级资深干员": 6, "资深干员": 5}
 
 # 内存缓存：TTL 内直接复用；拉取失败时回退到上次成功的数据（避免 PRTS 抖动）
-_CACHE_TTL = 30 * 60
+_CACHE_TTL = 24 * 60 * 60  # 1 天
 _CACHE: dict = {"ts": 0.0, "tag_ops": {}, "rarity": {}}
 
 
@@ -75,7 +75,7 @@ async def _fetch_network() -> tuple[dict[str, set[str]], dict[str, int]]:
 
 
 async def _fetch_data(force: bool = False) -> tuple[dict[str, set[str]], dict[str, int]]:
-    """带 30 分钟内存缓存；失败时回退上次成功数据。新干员进入公招池后 TTL 到期自动可见。"""
+    """带 1 天内存缓存；失败时回退上次成功数据。新干员进入公招池后 TTL 到期自动可见。"""
     now = time.time()
     cached_tags = _CACHE.get("tag_ops") or {}
     cached_rarity = _CACHE.get("rarity") or {}
