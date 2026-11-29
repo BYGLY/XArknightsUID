@@ -20,7 +20,6 @@
   .tag.gray { color:#9fb0c6; border-color:rgba(159,176,198,.5); background:rgba(159,176,198,.10); }
   .tag.hi { color:#f0b429; border-color:rgba(240,180,41,.65); background:rgba(240,180,41,.15); }
   .tag.senior { color:#ffe066; border-color:rgba(255,224,102,.65); background:rgba(255,224,102,.15); }
-  .summary { padding:12px 34px 4px; font-size:15px; color:#93a3b8; }
   .row { margin:16px 34px 0; border-radius:18px; padding:14px 18px;
          background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.10); }
   .rhead { display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
@@ -55,7 +54,6 @@
   <div class="tags">
     {% for t in tags %}<span class="tag{% if t.kind %} {{ t.kind }}{% endif %}">{{ t.k }}</span>{% endfor %}
   </div>
-  <div class="summary">按标签子集列出可锁定干员，共 {{ total_rows }} 组；5★ 需「资深干员」、6★ 需「高级资深干员」</div>
 
   {% for row in rows %}
   <div class="row">
