@@ -170,7 +170,7 @@ async def _render(selected: list[str], rows: list[dict], all_tags: list[str]) ->
         ],
         "rows": [
             {
-                "label": " + ".join(row["tag_tuple"]),
+                "labels": [{"k": t, "kind": _tag_kind(t)} for t in row["tag_tuple"]],
                 "count": len(row["ops"]),
                 "ops": [
                     {

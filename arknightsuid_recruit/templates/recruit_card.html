@@ -24,7 +24,11 @@
   .row { margin:16px 34px 0; border-radius:18px; padding:14px 18px;
          background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.10); }
   .rhead { display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
-  .rlabel { font-size:18px; font-weight:800; color:#8fd2ff; letter-spacing:.5px; }
+  .rlabel { font-size:18px; font-weight:800; color:#ffffff; letter-spacing:.5px; }
+  .rlabel .sep { color:#5f6f84; font-weight:700; margin:0 4px; }
+  .rlabel .purple { color:#b18cff; } .rlabel .blue { color:#8fd2ff; }
+  .rlabel .gray { color:#9fb0c6; } .rlabel .hi { color:#f0b429; }
+  .rlabel .senior { color:#ffe066; }
   .cnt { font-size:13px; color:#7d8a9c; }
   .grid { display:grid; grid-template-columns:repeat(9,1fr); gap:12px 8px; }
   .op { position:relative; aspect-ratio:96 / 128; border-radius:6px; overflow:hidden;
@@ -55,7 +59,7 @@
 
   {% for row in rows %}
   <div class="row">
-    <div class="rhead"><span class="rlabel">{{ row.label }}</span><span class="cnt">{{ row.count }} 名</span></div>
+    <div class="rhead"><span class="rlabel">{% for lb in row.labels %}{% if not loop.first %}<span class="sep">+</span>{% endif %}<span class="{{ lb.kind }}">{{ lb.k }}</span>{% endfor %}</span><span class="cnt">{{ row.count }} 名</span></div>
     <div class="grid">
       {% for op in row.ops %}
       <div class="op">
