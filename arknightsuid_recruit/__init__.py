@@ -82,7 +82,9 @@ def tgroups_ctx(tag_groups: list[dict]) -> list[dict]:
             "tags": g["tags"],
             "count": len(g["ops"]),
             "stars": [
-                {"star": st, "icons": "★" * st, "ops": [{"name": n, "avatar": _avatar_url(n)} for n in ops]}
+                {"star": st, "icons": "★" * st,
+                 "hint": ("需资深干员" if st == 5 else ("需高级资深干员" if st == 6 else "")),
+                 "ops": [{"name": n, "avatar": _avatar_url(n)} for n in ops]}
                 for st, ops in sorted(g["stars"].items(), reverse=True)
             ],
         })
@@ -92,6 +94,7 @@ def tgroups_ctx(tag_groups: list[dict]) -> list[dict]:
 async def _render(tags: list[str], tag_groups: list[dict], all_tags: list[str]) -> bytes:
     ctx = {
         "tags": [{"k": t, "special": t in SPECIAL} for t in tags],
+        "has_special": any(t in SPECIAL for t in tags),
         "tag_groups": tgroups_ctx(tag_groups),
         "total": sum(len(g["ops"]) for g in tag_groups),
         "all_tags": all_tags,
@@ -127,7 +130,7 @@ async def send_recruit(bot: Bot, ev: Event):
             return {n for n in pool if rarity.get(n) == 6}
         if "资深干员" in tags:
             return {n for n in pool if rarity.get(n) == 5}
-        return {n for n in pool if rarity.get(n, 0) <= 4}
+        return set(pool)  # 默认列出全部稀有度，5/6★ 由渲染标注「需资质标签」
 
     def make_group(label_tags: list[str], pool: set[str]) -> dict:
         pool = rarity_filter(pool)

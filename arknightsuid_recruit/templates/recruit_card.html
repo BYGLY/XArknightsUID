@@ -27,6 +27,8 @@
   .stars.s6 { color:#ff8a5c; } .stars.s5 { color:#ffd489; } .stars.s4 { color:#b18cff; }
   .stars.s3 { color:#8fd2ff; } .stars.s2 { color:#9be59b; } .stars.s1 { color:#9fb0c6; }
   .cnt { font-size:14px; color:#7d8a9c; }
+  .hint { font-size:12px; color:#ffcb8a; border:1px solid rgba(255,203,138,.35);
+          background:rgba(255,203,138,.08); border-radius:7px; padding:1px 8px; }
   .grid { display:grid; grid-template-columns:repeat(8,1fr); gap:12px 10px; }
   .op { display:flex; flex-direction:column; align-items:center; gap:6px; }
   .op img { width:64px; height:64px; border-radius:14px; object-fit:cover;
@@ -54,7 +56,7 @@
         <span class="cnt">{{ g.count }} 名</span>
       </div>
       {% for sg in g.stars %}
-      <div class="starrow"><span class="stars s{{ sg.star }}">{{ sg.icons }}</span><span class="cnt">{{ sg.ops|length }} 名</span></div>
+      <div class="starrow"><span class="stars s{{ sg.star }}">{{ sg.icons }}</span><span class="cnt">{{ sg.ops|length }} 名</span>{% if not has_special and sg.hint %}<span class="hint">{{ sg.hint }}</span>{% endif %}</div>
       <div class="grid">
         {% for op in sg.ops %}<div class="op"><img src="{{ op.avatar }}"><span>{{ op.name }}</span></div>{% endfor %}
       </div>
