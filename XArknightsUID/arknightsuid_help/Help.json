@@ -201,7 +201,7 @@
       },
       {
         "name": "公招识别",
-        "desc": "发送公开招募截图，OCR 自动识别标签并计算（需 rapidocr_onnxruntime）",
+        "desc": "发送公开招募截图（支持国服/日服），OCR 自动识别标签并计算",
         "eg": "公招识别 + 截图",
         "need_ck": false,
         "need_sk": false,

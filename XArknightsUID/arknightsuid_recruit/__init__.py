@@ -306,7 +306,7 @@ async def send_recruit(bot: Bot, ev: Event):
     selected = _split_tags(raw)
     if not selected:
         return await bot.send(
-            "用法：ark公招 标签1 标签2 …（最多 3 个）\n可用标签：" + "、".join(all_tags + sorted(SPECIAL))
+            "用法：ark公招 标签1 标签2 …（最多 3 个）\n可用标签：" + "、".join(all_tags + sorted(SPECIAL)) + "\n支持日文标签：前衛/狙撃/先鋒/近距離/火力/範囲攻撃/COST回復/高速再配置 等"
         )
     unknown = [t for t in selected if t not in all_tags and t not in SPECIAL]
     if unknown:
