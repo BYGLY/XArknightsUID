@@ -1,6 +1,6 @@
 # XArknightsUID
 
-<p align="center"><img src="ICON.png" width="200" height="200" alt="XArknightsUID"></p>
+<p align="center"><img src="XArknightsUID/ICON.png" width="200" height="200" alt="XArknightsUID"></p>
 
 <h3 align="center">明日方舟全能查询插件 · GsCore</h3>
 
