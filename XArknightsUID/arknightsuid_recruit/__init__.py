@@ -127,7 +127,12 @@ def _sort_rows(rows: list[dict]) -> list[dict]:
             return 2
         return 3
 
-    rows.sort(key=lambda r: (rank(r), -r["score"], len(r["ops"])))
+    rows.sort(key=lambda r: (
+        rank(r),
+        -len(r["tag_tuple"]) if rank(r) == 2 else 0,
+        -r["score"],
+        len(r["ops"]),
+    ))
     return rows
 
 
@@ -176,11 +181,8 @@ RARITY_COLOR = {1: "#9fb0c6", 2: "#9be59b", 3: "#8fd2ff", 4: "#b18cff", 5: "#ffd
 async def _render(selected: list[str], rows: list[dict], all_tags: list[str]) -> bytes:
     ctx = {
         "tags": [
-            {
-                "k": t,
-                "kind": _tag_kind(t),
-            }
-            for t in selected
+            {"k": t, "kind": _tag_kind(t)}
+            for t in ([x for x in selected if x != "新手"] + [x for x in selected if x == "新手"])
         ],
         "rows": [
             {
@@ -271,14 +273,11 @@ async def _recognize(bot: Bot, ev: Event):
     if not tags:
         return await bot.send("未能从截图中识别出公开招募标签，请确认截图包含「职业需求」标签区域")
 
-    if len(tags) <= 3:
-        rows = _calc_rows(ops, tags)
-    else:
-        rows = _combo_rows(ops, tags)
+    rows = _calc_rows(ops, tags)
     if not rows:
         return await bot.send("识别到标签：" + "、".join(tags) + "\n但没有可锁定的干员组合")
 
-    await bot.send("识别到标签：" + "、".join(tags) + ("（超过 3 个，按所有 ≤3 标签组合展示）" if len(tags) > 3 else ""))
+    await bot.send("识别到标签：" + "、".join(tags))
     await bot.send(await _render(tags, rows, all_tags))
 
 
