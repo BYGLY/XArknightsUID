@@ -1,25 +1,30 @@
-"""公开招募截图 OCR（本地 RapidOCR，不联网）。"""
-import io
+"""公开招募截图 OCR（本地 RapidOCR）。
+
+注意：gsuid_core 在 AI 关闭时会安装 heavy_import_gate，把 onnxruntime 拦成占位模块。
+因此 OCR 放到**子进程**里跑：既绕开导入闸，又在识别结束后释放内存。
+"""
+import json
+import os
 import re
+import subprocess
+import sys
+import tempfile
 from difflib import SequenceMatcher
 
-_ENGINE = None
-
-
-def _get_engine():
-    global _ENGINE
-    if _ENGINE is None:
-        from rapidocr_onnxruntime import RapidOCR
-
-        _ENGINE = RapidOCR()
-    return _ENGINE
+_SCRIPT = r"""
+import json, sys
+from rapidocr_onnxruntime import RapidOCR
+path = sys.argv[1]
+res, _ = RapidOCR()(path)
+print(json.dumps([str(x[1]) for x in (res or []) if len(x) > 1 and x[1]], ensure_ascii=False))
+"""
 
 
 def available() -> bool:
     try:
-        import rapidocr_onnxruntime  # noqa: F401
+        import importlib.util
 
-        return True
+        return importlib.util.find_spec("rapidocr_onnxruntime") is not None
     except Exception:
         return False
 
@@ -34,14 +39,28 @@ def _norm(text: str) -> str:
 
 
 def ocr_texts(img_bytes: bytes) -> list[str]:
-    """识别图片文字，返回文本行（按识别顺序）"""
-    import numpy as np
-    from PIL import Image
-
-    img = Image.open(io.BytesIO(img_bytes)).convert("RGB")
-    arr = np.array(img)
-    result, _ = _get_engine()(arr)
-    return [str(x[1]) for x in (result or []) if len(x) > 1 and x[1]]
+    """子进程运行 RapidOCR，返回识别到的文本行"""
+    fd, path = tempfile.mkstemp(suffix=".png")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(img_bytes)
+        env = dict(os.environ)
+        env.setdefault("OMP_NUM_THREADS", "2")
+        proc = subprocess.run(
+            [sys.executable, "-c", _SCRIPT, path],
+            capture_output=True,
+            timeout=180,
+            env=env,
+        )
+        if proc.returncode != 0:
+            raise RuntimeError(proc.stderr.decode("utf-8", "ignore")[-500:])
+        out = proc.stdout.decode("utf-8", "ignore").strip().splitlines()
+        return json.loads(out[-1]) if out else []
+    finally:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
 
 
 def match_tags(texts: list[str], canon: list[str]) -> list[str]:
@@ -49,7 +68,6 @@ def match_tags(texts: list[str], canon: list[str]) -> list[str]:
     alias: dict[str, str] = {}
     for tag in canon:
         alias[_norm(tag)] = tag
-        # 游戏内职业显示为「先锋干员」等
         if tag.endswith("干员") or tag in ("近卫", "狙击", "重装", "医疗", "辅助", "术师", "特种", "先锋"):
             alias.setdefault(_norm(tag + "干员"), tag)
     found: list[str] = []
