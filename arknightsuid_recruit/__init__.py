@@ -194,24 +194,26 @@ async def _image_bytes(ev: Event) -> bytes | None:
 
 
 def _combo_rows(ops: dict[str, dict], tags: list[str]) -> list[dict]:
-    """超过 3 个标签时：对每个 3 标签组合列出交集干员"""
+    """标签超过 3 个时：枚举所有「最多 3 标签」的组合，列出各自锁定的干员"""
     from itertools import combinations
 
     rows: list[dict] = []
-    for combo in combinations(tags, 3):
-        rset = set(combo)
-        members = []
-        for name, op in ops.items():
-            if not rset <= op["tags"]:
+    for size in (3, 2, 1):
+        for combo in combinations(tags, size):
+            rset = set(combo)
+            members = []
+            for name, op in ops.items():
+                if not rset <= op["tags"]:
+                    continue
+                if op["star"] == 6 and "高级资深干员" not in rset:
+                    continue
+                members.append((name, op))
+            if not members:
                 continue
-            if op["star"] == 6 and "高级资深干员" not in rset:
-                continue
-            members.append((name, op))
-        if not members:
-            continue
-        members.sort(key=lambda x: (-x[1]["star"], x[0]))
-        weights = [STAR_WEIGHT.get(o["star"], o["star"]) for _, o in members]
-        rows.append({"tag_tuple": combo, "ops": members, "score": sum(weights) / len(weights)})
+            members.sort(key=lambda x: (-x[1]["star"], x[0]))
+            weights = [STAR_WEIGHT.get(o["star"], o["star"]) for _, o in members]
+            rows.append({"tag_tuple": combo, "ops": members,
+                         "score": sum(weights) / len(weights)})
     rows.sort(key=lambda x: (-x["score"], len(x["ops"])))
     return rows
 
@@ -246,7 +248,7 @@ async def _recognize(bot: Bot, ev: Event):
     if not rows:
         return await bot.send("识别到标签：" + "、".join(tags) + "\n但没有可锁定的干员组合")
 
-    await bot.send("识别到标签：" + "、".join(tags) + ("（超过 3 个，按 3 标签组合展示）" if len(tags) > 3 else ""))
+    await bot.send("识别到标签：" + "、".join(tags) + ("（超过 3 个，按所有 ≤3 标签组合展示）" if len(tags) > 3 else ""))
     await bot.send(await _render(tags, rows, all_tags))
 
 
