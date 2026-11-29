@@ -16,24 +16,20 @@
   .tag { padding:8px 18px; border-radius:12px; font-size:18px; font-weight:700;
          color:#8fd2ff; border:1px solid rgba(90,169,255,.45); background:rgba(90,169,255,.12); }
   .tag.special { color:#ffd489; border-color:rgba(255,196,73,.55); background:rgba(255,196,73,.12); }
-  .summary { padding:12px 34px 4px; font-size:16px; color:#93a3b8; }
-  .summary b { color:#ffd489; }
-  .group { margin:18px 34px 0; border-radius:18px; padding:16px 20px;
-           background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.10); }
-  .ghead { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
-  .glabel { font-size:19px; font-weight:800; color:#8fd2ff; letter-spacing:.5px; }
-  .starrow { display:flex; align-items:center; gap:10px; margin:8px 0 8px; }
-  .stars { font-size:20px; letter-spacing:2px; color:#ffd489; }
-  .stars.s6 { color:#ff8a5c; } .stars.s5 { color:#ffd489; } .stars.s4 { color:#b18cff; }
-  .stars.s3 { color:#8fd2ff; } .stars.s2 { color:#9be59b; } .stars.s1 { color:#9fb0c6; }
-  .cnt { font-size:14px; color:#7d8a9c; }
-  .hint { font-size:12px; color:#ffcb8a; border:1px solid rgba(255,203,138,.35);
-          background:rgba(255,203,138,.08); border-radius:7px; padding:1px 8px; }
-  .grid { display:grid; grid-template-columns:repeat(8,1fr); gap:12px 10px; }
-  .op { display:flex; flex-direction:column; align-items:center; gap:6px; }
-  .op img { width:64px; height:64px; border-radius:14px; object-fit:cover;
-            background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.10); }
-  .op span { font-size:14px; color:#dbe6f4; text-align:center; }
+  .summary { padding:12px 34px 4px; font-size:15px; color:#93a3b8; }
+  .row { margin:16px 34px 0; border-radius:18px; padding:14px 18px;
+         background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.10); }
+  .rhead { display:flex; align-items:center; gap:10px; margin-bottom:12px; flex-wrap:wrap; }
+  .rlabel { font-size:18px; font-weight:800; color:#8fd2ff; letter-spacing:.5px; }
+  .cnt { font-size:13px; color:#7d8a9c; }
+  .grid { display:grid; grid-template-columns:repeat(9,1fr); gap:12px 8px; }
+  .op { display:flex; flex-direction:column; align-items:center; gap:5px; position:relative; }
+  .op img { width:62px; height:62px; border-radius:14px; object-fit:cover;
+            background:rgba(255,255,255,.06); border:2px solid var(--rc,#9fb0c6); }
+  .op span { font-size:13px; color:#dbe6f4; text-align:center; line-height:1.2; }
+  .op .lim { position:absolute; top:-5px; right:4px; font-size:10px; font-weight:800; color:#fff;
+             background:#3fbd43; border-radius:5px; padding:1px 5px; }
+  .op .stars { font-size:10px; color:var(--rc,#9fb0c6); letter-spacing:-1px; }
   .empty { padding:20px 34px; font-size:18px; color:#ff9db0; }
   .foot { padding:22px 34px 0; display:flex; font-size:12px; color:#5f6f84; }
   .foot .r { margin-left:auto; }
@@ -46,26 +42,23 @@
   <div class="tags">
     {% for t in tags %}<span class="tag{% if t.special %} special{% endif %}">{{ t.k }}</span>{% endfor %}
   </div>
-  <div class="summary">可能出现的干员共 <b>{{ total }}</b> 名{% if total %}，含组合与单词条结果{% endif %}</div>
+  <div class="summary">按标签子集列出可锁定干员，共 {{ total_rows }} 组；5★ 需「资深干员」、6★ 需「高级资深干员」</div>
 
-  {% if total %}
-    {% for g in tag_groups %}
-    <div class="group">
-      <div class="ghead">
-        <span class="glabel">{{ g.tags|join(' + ') }}</span>
-        <span class="cnt">{{ g.count }} 名</span>
-      </div>
-      {% for sg in g.stars %}
-      <div class="starrow"><span class="stars s{{ sg.star }}">{{ sg.icons }}</span><span class="cnt">{{ sg.ops|length }} 名</span>{% if not has_special and sg.hint %}<span class="hint">{{ sg.hint }}</span>{% endif %}</div>
-      <div class="grid">
-        {% for op in sg.ops %}<div class="op"><img src="{{ op.avatar }}"><span>{{ op.name }}</span></div>{% endfor %}
+  {% for row in rows %}
+  <div class="row">
+    <div class="rhead"><span class="rlabel">{{ row.label }}</span><span class="cnt">{{ row.count }} 名</span></div>
+    <div class="grid">
+      {% for op in row.ops %}
+      <div class="op" style="--rc:{{ op.color }}">
+        {% if op.limited %}<span class="lim">限</span>{% endif %}
+        <img src="{{ op.avatar }}">
+        <span>{{ op.name }}</span>
+        <span class="stars">{{ op.stars }}</span>
       </div>
       {% endfor %}
     </div>
-    {% endfor %}
-  {% else %}
-    <div class="empty">没有符合条件的干员，请尝试减少标签或更换组合</div>
-  {% endif %}
+  </div>
+  {% endfor %}
 
   <div class="foot"><span>Power by GsCore &amp; Created By XArknightsUID</span><span class="r">{{ generated }}</span></div>
 </div>
